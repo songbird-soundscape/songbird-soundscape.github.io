@@ -1106,7 +1106,7 @@ const EXTRA_MS = [
   DATA.milestones.sort((x, y) => x[0] - y[0]); }
 const ALLYEARS = DATA.nodes.map(n => n[3]).concat((DATA.milestones || []).map(m => m[0])).filter(y => typeof y === "number" && isFinite(y));
 const YMIN = Math.max(1820, Math.floor(Math.min(...ALLYEARS, 2000) / 10) * 10), YMAX = Math.max(2025, ...ALLYEARS);
-const state = {year:YMIN, region:"all", ghosts:true, labels:true, aff:true, species:IS_PENN, sel:firstSel, selZone:null, mode:"discovery", scale:"form", eco:"all", ecoPer:false, lcol:"kind"};
+const state = {year:YMAX, grp:null, region:"all", ghosts:true, labels:true, aff:true, species:IS_PENN, sel:firstSel, selZone:null, mode:"discovery", scale:"form", eco:"all", ecoPer:false, lcol:"kind"};
 function target(n){
   if (waiting(n) || n.group === "unknown") return state.mode === "habitat" ? (UNKXY || [HW/2, PENY]) : state.mode === "phylo" ? unknownPhy : (arc.unknown ? discXY("unknown") : [WW/2, WH - 70]);
   if (state.mode === "habitat") return habXY(n);
@@ -1833,11 +1833,26 @@ function setGame(on){
   if (on) { state.year = YMAX; const yr = document.getElementById("year"); yr.value = YMAX; document.getElementById("yearOut").textContent = YMAX; state.species = false; const sc = document.getElementById("species"); if (sc) sc.checked = false; game.msg = ""; game.matched.clear(); game.right = game.near = game.wrong = 0; }
   gameBar(); lastPlaced = -1; reaimIfPlaced(); render(); sim.alpha(0.8).restart(); }
 document.getElementById("gameBtn").onclick = () => setGame(!game.on);
-nodeSel.on("click", (e,d) => { if (d.kind==="hub") return;
+nodeSel.on("click", (e,d) => { if (d.kind==="hub") { if (state.mode === "phylo") showGroupLinks(d.group); return; }
+  state.grp = null;
   if (inGame(d)) { state.sel = d.id; document.getElementById("dKick").textContent = "Free spore: where does it belong?";
     const dn = document.getElementById("dName"); dn.textContent = d.id; dn.className = "taxon"; document.getElementById("dMeta").textContent = "Its parent is hidden until you place it.";
     document.getElementById("dBody").innerHTML = (typeof sporeCard === "function" ? sporeCard(d.id, true) : ""); render(); return; }
   state.selZone = null; select(d.id); });
+
+/* Phylogeny view: clicking a group's black dot keeps only the links that touch that group; click it again to show everything */
+function grpLinks(g){ return links.filter(l => linkOn(l) && (l.source.group === g || l.target.group === g)); }
+function showGroupLinks(g){
+  state.grp = state.grp === g ? null : g;
+  render(); if (!state.grp) return;
+  const ls = grpLinks(g), ends = new Set(); ls.forEach(l => { ends.add(l.source.id); ends.add(l.target.id); });
+  const other = new Set(ls.map(l => l.source.group === g ? l.target.group : l.source.group).filter(x => x !== g && x !== "unknown"));
+  const lab = x => groupInfo[x]?.label || x;
+  document.getElementById("dKick").textContent = "Group · links highlighted";
+  const dn = document.getElementById("dName"); dn.textContent = lab(g); dn.className = "";
+  document.getElementById("dMeta").textContent = `${ls.length} links among ${ends.size} spores, plants and organs`;
+  document.getElementById("dBody").innerHTML = (other.size ? `<p>Links reach out to: ${[...other].map(x => esc(lab(x))).join(", ")}.</p>` : `<p>All of its links stay within the group.</p>`)
+    + `<p class="meta">Click the group's dot again, or any name, to show the whole network.</p>`; }
 
 function fitView(){
   if (!stage.clientWidth || !stage.clientHeight) return;   /* hidden while the time tree is shown */
@@ -2047,14 +2062,17 @@ function render(){
   const neigh = new Set([state.sel]);
   links.forEach(l => { if (linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
   selNeigh = neigh;
+  const grpOn = () => state.mode === "phylo" && state.grp != null;
+  const grpEnds = new Set(); if (grpOn()) grpLinks(state.grp).forEach(l => { grpEnds.add(l.source.id); grpEnds.add(l.target.id); });
+  nodeSel.filter(d => d.kind === "hub").selectAll("circle").filter(function(){ return this.getAttribute("fill") === "#111"; }).attr("stroke", d => grpOn() && d.group === state.grp ? "#f5c400" : "#fff").style("cursor", state.mode === "phylo" ? "pointer" : null);
   linkSel
     .attr("stroke", linkColor)
     .attr("stroke-width", l => l.type==="member"||l.type==="taxon"?0.8:l.type==="affinity"||SPLINK.has(l.type)?1.2:2)
     .attr("stroke-dasharray", l => l.type==="affinity"||l.type==="compare-sp"?"1.5 4":(l.yc!=="exact" && l.type!=="member" && l.type!=="taxon"?"6 4":null))
-    .attr("opacity", l => !linkOn(l) ? 0 : (l.source.id===state.sel || l.target.id===state.sel) ? 1 : SPLINK.has(l.type) ? 0.45 : 0.7);
+    .attr("opacity", l => !linkOn(l) ? 0 : grpOn() ? (l.source.group===state.grp || l.target.group===state.grp ? 1 : 0.04) : (l.source.id===state.sel || l.target.id===state.sel) ? 1 : SPLINK.has(l.type) ? 0.45 : 0.7);
   drawMulti(); if (window.__linkPin && window.__linkPin.pinned) setTimeout(() => window.__linkPin.again(), 0);
   nodeSel.attr("display", d => d.id !== "G:unknown" && inRegion(d) && spOn(d) && ecoOn(d) && !(state.mode==="habitat" && d.kind==="hub") ? null : "none")
-    .attr("opacity", d => named(d) ? (neigh.size>1 && !neigh.has(d.id) && d.kind!=="hub" ? 0.6 : 1) : (state.ghosts ? 0.13 : 0));
+    .attr("opacity", d => named(d) ? grpOn() ? (grpEnds.has(d.id) || (d.kind==="hub" && d.group===state.grp) ? 1 : 0.12) : (neigh.size>1 && !neigh.has(d.id) && d.kind!=="hub" ? 0.6 : 1) : (state.ghosts ? 0.13 : 0));
   nodeSel.select("circle.dot").attr("stroke", d => d.id===state.sel ? css("--ink") : "none").attr("stroke-width", 2).attr("stroke-dasharray", null);
   nodeSel.select("circle.ring").attr("stroke", d => undated(d) ? css("--muted") : css("--gond")).attr("stroke-width", d => undated(d) ? 1 : 2)
     .attr("stroke-dasharray", d => undated(d) ? "2 2" : null).attr("opacity", d => (d.region==="Gondwana" && !isSp(d)) || undated(d) ? 1 : 0);
@@ -2084,7 +2102,7 @@ function render(){
   drawHulls();
   if (state.sel !== lastCmp) { lastCmp = state.sel; drawCompare(); highlightLog(); }
   declutterSoon();
-  if (state.selZone) showZone(); else showDetail();
+  if (state.selZone) showZone(); else if (state.mode === "phylo" && state.grp != null) {} else showDetail();
 }
 
 /* ---------- source synopsis ---------- */
@@ -2425,7 +2443,7 @@ document.getElementById("detail").addEventListener("click", e => {
   else if (t.dataset.zone) { state.selZone = t.dataset.zone; if (state.mode !== "habitat") setMode("habitat"); else render(); }
   else if (t.dataset.ref) { const li = document.getElementById("ref-" + slug(t.dataset.ref)); if (li) { li.scrollIntoView({behavior:"smooth", block:"center"}); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); } }
 });
-function select(id){ state.sel = id; render(); }
+function select(id){ state.sel = id; state.grp = null; render(); }
 /* ---------- keyboard: ← → the next spore in its group, ↑ ↓ the next group, PgUp PgDn the next period ---------- */
 function sporeRing(){   /* the spores now showing, grouped in the order of the groups, alphabetical within each */
   const vis = SPORES.filter(n => inRegion(n) && ecoOn(n));
@@ -2611,7 +2629,7 @@ function drawTimelineMarker(){
     b.setAttribute("aria-pressed", k === PERIOD);
     b.onclick = () => { if (k === PERIOD) return; location.hash = "period-" + k; location.reload(); }; seg.appendChild(b); });
   document.getElementById("pageTitle").textContent = `Sporae Dispersae: ${PLABEL} spores and their parent plants`;
-  const yi = document.getElementById("year"); yi.min = YMIN; yi.max = YMAX; yi.value = YMIN;
+  const yi = document.getElementById("year"); yi.min = YMIN; yi.max = YMAX; yi.value = state.year;
   document.getElementById("yearOut").textContent = YMIN; document.getElementById("sYear").textContent = YMIN;
   document.getElementById("tl").setAttribute("aria-label", `Timeline of milestones in naming and linking ${PLABEL} spores`);
   if (IS_PENN) return;
@@ -2637,6 +2655,7 @@ function setMode(m){
   document.querySelectorAll(".seg button[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode===m));
   document.getElementById("hint").textContent = m==="habitat" ? "Click a dotted outline for the evidence behind that habitat" : "Drag to pan; Ctrl + scroll or pinch to zoom, which spreads names apart; click a circle for its sources";
   if (m !== "habitat") state.selZone = null;
+  if (m !== "phylo") state.grp = null;
   { const fb = document.getElementById("fadBtn"); if (fb) fb.hidden = m !== "phylo"; }
   pinPens();
   sim.force("link").strength(l => linkStrength(l));
@@ -2722,7 +2741,7 @@ let discYear = null;
 function stopPlay(){ if (timer) { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play"; } }
 function modeYear(m){
   if (m !== "discovery" && state.mode === "discovery") { discYear = state.year; stopPlay(); state.year = YMAX; }
-  else if (m === "discovery" && state.mode !== "discovery") state.year = discYear ?? YMIN;
+  else if (m === "discovery" && state.mode !== "discovery") state.year = discYear ?? YMAX;
   document.getElementById("year").value = state.year; document.getElementById("yearOut").textContent = state.year;
 }
 /* the page title follows the view and the interval */
