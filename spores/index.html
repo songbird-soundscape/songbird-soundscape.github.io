@@ -618,7 +618,7 @@ body.ttfull-open{overflow:hidden}
   <div class="bar" role="group" aria-label="Geological interval">
     <div class="field"><span>Interval</span>
       <div class="seg" role="group" aria-label="Geological interval" id="periodSeg"></div></div>
-    <p class="sitelinks"><a href="timetree.html">Time tree: every lineage through geologic time</a><a href="/community-paleoecology/">Community Paleoecology: who lived with these plants</a></p>
+    <p class="sitelinks"><a href="timetree.html">Time tree: every lineage through geologic time</a><a href="/community-paleoecology/">Community Paleoecology: who lived with these plants</a><a href="index.html#taxa">Taxon pages: every name, with its range, links and references</a></p>
   </div>
 
   <div class="bar" role="group" aria-label="View settings">
@@ -724,6 +724,8 @@ body.ttfull-open{overflow:hidden}
       </div>
     </aside>
   </div>
+
+  <section id="taxonPage" hidden aria-labelledby="txName"></section>
 
   <section id="ttWrap" class="box" hidden aria-labelledby="ttTitle">
     <div class="tthead"><div class="tthead-main">
@@ -857,7 +859,13 @@ const DATASETS = {"silurian-devonian":{"meta":{"title":"Silurian-Devonian spore 
 const PERIOD_LABEL = {"silurian-devonian":"Silurian\u2013Devonian", mississippian:"Mississippian", pennsylvanian:"Pennsylvanian", permian:"Permian", "triassic-jurassic":"Triassic–Jurassic", cretaceous:"Cretaceous", cenozoic:"Cenozoic", modern:"Modern"};
 /* the network pages stop at the Cenozoic: there is no Modern page (living plants stay on the time tree) */
 const NETPERIODS = Object.keys(DATASETS).filter(k => k !== "modern");
-const PERIOD = (() => { const m = /^#period-([A-Za-z0-9-]+)$/.exec(location.hash || ""); const k = m ? (m[1] === "modern" ? "cenozoic" : m[1]) : null; return k && NETPERIODS.includes(k) ? k : "pennsylvanian"; })();
+/* taxon pages: #taxon/<name> opens in the interval where the name has the most links, leaning toward the Pennsylvanian and Permian, whose cards carry maps and the literature survey (species: the Pennsylvanian species layer) */
+const TX_HASH = (() => { const m = /^#taxon\/(.+)$/.exec(location.hash || ""); return m ? decodeURIComponent(m[1]).replace(/_/g, " ") : location.hash === "#taxa" ? "" : null; })();
+function txHome(name){ if (!name) return null; if (/ /.test(name)) return "pennsylvanian";
+  let best = null, bn = -1; NETPERIODS.forEach(k => { const d = DATASETS[k]; if (!d.nodes.some(n => n[0] === name)) return;
+    const c = d.edges.filter(e => e[0] === name || e[1] === name).length + (k === "pennsylvanian" ? 1.5 : k === "permian" ? 0.5 : 0); if (c > bn) { bn = c; best = k; } }); return best; }
+const PERIOD = (() => { if (TX_HASH) { const h = txHome(TX_HASH); if (h) return h; }
+  const m = /^#period-([A-Za-z0-9-]+)$/.exec(location.hash || ""); const k = m ? (m[1] === "modern" ? "cenozoic" : m[1]) : null; return k && NETPERIODS.includes(k) ? k : "pennsylvanian"; })();
 const IS_PENN = PERIOD === "pennsylvanian";
 const PLABEL = PERIOD_LABEL[PERIOD] || PERIOD;
 const DATA = DATASETS[PERIOD];
@@ -2111,6 +2119,8 @@ const refKeys = Object.keys(REF).sort((a,b) => b.length - a.length);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* a citation that sits inside parentheses: its own parentheses become brackets, so the text never ends "1908))" */
 const inRefs = t => linkRefs(t).replace(/(<[^>]*>)|[()]/g, (m, tag) => tag || (m === "(" ? "[" : "]"));
+const txURL = name => "#taxon/" + encodeURIComponent(String(name).replace(/ /g, "_"));
+function txLinkP(name){ return `<p class="txlink"><a href="${txURL(name)}">Taxon page for <i>${esc(name)}</i>: range, every link, references, how to cite</a></p>`; }
 function linkRefs(text){
   let out = esc(text);
   refKeys.forEach(k => { const ek = esc(k); if (out.includes(ek)) out = out.split(ek).join(`<span class="ref" data-ref="${esc(k)}">${ek}</span>`); });
@@ -2340,6 +2350,7 @@ function showSpecies(n){
   if (n.note) s.push(`<p><b>Notes.</b> ${linkRefs(n.note)}</p>`);
   s.push(ecoBlock(n));
   s.push(`<p style="color:var(--muted)">Source of this entry: ${linkRefs(n.src || "")}.</p>`);
+  s.push(txLinkP(n.id));
   document.getElementById("dBody").innerHTML = s.join("");
 }
 const yrTxt = l => l.yc==="bound" ? `by ${l.year}` : l.yc==="approx" ? `c. ${l.year}` : `${l.year}`;
@@ -2416,6 +2427,7 @@ function showDetail(){
   if (rest.length) s.push(`<h3>${built.html ? "Other sources" : "Sources"}</h3><ul>${rest.map(k => `<li><span class="ref" data-ref="${esc(k)}">${esc(k)}</span>${REF[k] ? ` · ${esc(REF[k].role)}` : ""} · <a class="schol" href="${scholarURL(REF[k]?.full || k)}" target="_blank" rel="noopener">Google Scholar ↗</a></li>`).join("")}</ul>`);
   const kids = nodes.filter(m => isSp(m) && m.genus === n.id).sort((a,b) => a.id.localeCompare(b.id));
   if (kids.length) s.push(`<h3>Species (${kids.length})</h3><p>${kids.map(tax).join(", ")}</p>`);
+  s.push(txLinkP(n.id));
   s.push(`<p style="color:var(--muted)">Source of this entry: ${n.src==="guide" ? (n.vs === "identification guide (diagnostics pass)" ? "spore identification guides (Paleozoic, and the NAMS Cenozoic guide)" : "an affinity guide, now the Reading the spores tab of <a href=\"/community-paleoecology/\" target=\"_blank\" rel=\"noopener\">Community Paleoecology</a>") : n.src==="species-layer" ? "added for the species layer from Ravn's Cherokee counts or Balme (1995)" : SRC_LABEL[n.src] || (n.src && n.src !== "memory" ? esc(n.src) : "added from background knowledge, to verify")}.</p>`);
   document.getElementById("dBody").innerHTML = s.join("");
 }
@@ -3960,11 +3972,142 @@ function wmeRender(){
 document.getElementById("wmeLoad")?.addEventListener("click", () => { const b = document.getElementById("wmeList"); b.dataset.on = 1; b.innerHTML = `<p class="meta">Loading…</p>`; if (LIT) wmeRender(); else loadLit(); });
 ["wmeAcc", "wmeQ"].forEach(id => document.getElementById(id)?.addEventListener("input", () => { const b = document.getElementById("wmeList"); if (!b.dataset.on) { b.dataset.on = 1; } LIT ? wmeRender() : loadLit(); }));
 
+/* ---------- taxon pages, after Nannotax (mikrotax.org): one page per genus or species, with a stable link ----------
+   index.html#taxon/<name> shows the name and its authority, where it sits (classification), its neighbours in the same group,
+   its stratigraphic range against the geological time scale, every link to a parent plant or organ in every interval,
+   then the full card (photo, glyph, diagnosis, look-alikes, occurrence map), the references, and how to cite the page.
+   index.html#taxa lists every name, A to Z. */
+const GTS = [["Cambrian",538.8,485.4,"#7FA056"],["Ordovician",485.4,443.8,"#009270"],["Silurian",443.8,419.2,"#B3E1B6"],["Devonian",419.2,358.9,"#CB8C37"],
+  ["Mississippian",358.9,323.2,"#678F66"],["Pennsylvanian",323.2,298.9,"#99C2B5"],["Permian",298.9,251.9,"#F04028"],["Triassic",251.9,201.4,"#812B92"],
+  ["Jurassic",201.4,145,"#34B2C9"],["Cretaceous",145,66,"#7FC64E"],["Paleogene",66,23.03,"#FD9A52"],["Neogene",23.03,2.58,"#FFE619"],["Quaternary",2.58,0,"#F9F97F"]];
+function txAllNames(){ const m = new Map();
+  NETPERIODS.forEach(k => DATASETS[k].nodes.forEach(n => { if (n[1] === "hub") return; const r = m.get(n[0]) || {id:n[0], kind:n[1], auth:n[4], per:[]}; r.per.push(k); m.set(n[0], r); }));
+  return [...m.values()].sort((a, b) => a.id.localeCompare(b.id)); }
+function txPath(group){   /* classification: the clades above the group in this interval's phylogeny */
+  let out = null; (function walk(t, path){ if (out) return; if (typeof t === "string") { if (t === group) out = path; return; }
+    const [label, kids] = t; kids.forEach(k => walk(k, path.concat(label.replace(/ \(.*\)$/, "")))); })(CTX.phylogeny.tree, []);
+  return out || []; }
+function txRangeSVG(f, l, name){
+  if (f == null) return `<p class="meta">No dated range yet.</p>`;
+  const W = 720, H = 62, x0 = 540, X = v => 8 + (x0 - v) / x0 * (W - 16), L = l == null || l < 0.5 ? 0 : l;
+  let g = GTS.map(([n, a, b, c]) => `<rect x="${X(a)}" y="30" width="${X(b) - X(a)}" height="14" fill="${c}" opacity=".55"><title>${n}, ${a}–${b} Ma</title></rect>` +
+    (X(b) - X(a) > 34 ? `<text x="${(X(a) + X(b)) / 2}" y="56" text-anchor="middle" class="txgts">${n.slice(0, X(b) - X(a) > 70 ? 20 : 4)}</text>` : "")).join("");
+  g += `<rect x="${X(f)}" y="12" width="${Math.max(3, X(L) - X(f))}" height="12" rx="4" fill="var(--accent)"><title>${esc(name)}: ${f}–${L || "present"} Ma</title></rect>`;
+  g += `<text x="${X(f)}" y="9" text-anchor="${X(f) > W - 80 ? "end" : "start"}" class="txgts">${(+f).toFixed(f < 10 ? 1 : 0)} Ma${L ? "" : " to the present"}</text>`;
+  return `<svg class="txrange" viewBox="0 0 ${W} ${H}" role="img" aria-label="Stratigraphic range of ${esc(name)}">${g}</svg>`; }
+function txEdges(name){   /* every recorded link, across all intervals and the species layer */
+  const rows = [], seen = new Set();
+  NETPERIODS.forEach(k => DATASETS[k].edges.forEach(e => { if (e[0] !== name && e[1] !== name) return; const o = e[0] === name ? e[1] : e[0];
+    const key = o + "|" + e[2] + "|" + e[5]; if (seen.has(key)) { rows.find(r => r.key === key).per.push(k); return; } seen.add(key);
+    rows.push({key, other:o, dir:e[0] === name ? "out" : "in", type:e[2], year:e[3], ref:e[5], note:e[6], per:[k]}); }));
+  if (typeof SPX_ALL !== "undefined") (SPX_ALL.edges || []).concat(SPX_ALL.genus_edges || []).forEach(e => { if (e[0] !== name && e[1] !== name) return;
+    const o = e[0] === name ? e[1] : e[0], ge = e.length > 6, key = o + "|" + e[2] + "|" + (ge ? e[5] : e[4]); if (seen.has(key)) return; seen.add(key);
+    rows.push({key, other:o, dir:e[0] === name ? "out" : "in", type:e[2], year:e[3], ref:ge ? e[5] : e[4], note:ge ? e[6] : e[5], per:["pennsylvanian"]}); });
+  return rows.sort((a, b) => (a.year || 9999) - (b.year || 9999)); }
+const TX_TYPE = {insitu:"spores found inside", assembly:"organ joined to the plant", affinity:"assigned to the group", "insitu-sp":"species found inside",
+  "insitu-gen":"found inside (genus level)", "compare-sp":"compared with", member:"member of", taxon:"species of"};
+let txHomeEl = null;
+/* pull author-year citations out of a free-text reference note, so each can be its own Scholar link */
+const TX_CITE = /\b[A-Z][\p{L}'’\-]+(?:(?:, [A-Z][\p{L}'’\-]+)*,? (?:and|&) [A-Z][\p{L}'’\-]+| et al\.)?,? (?:1[789]\d\d|20\d\d)[a-z]?(?:, (?:1[789]\d\d|20\d\d)[a-z]?)*/gu;
+const txCites = t => [...String(t || "").matchAll(TX_CITE)].map(m => m[0]).filter(c => !/^(?:Year|In|From|By|Since|The)\b/.test(c));
+function txRefCell(t){ let out = esc(t); [...new Set(txCites(t))].sort((a, b) => b.length - a.length).forEach(c => { const ec = esc(c);
+  out = out.split(ec).join(`\u0001${encodeURIComponent(c)}\u0002`); });
+  return out.replace(/\u0001([^\u0002]+)\u0002/g, (m, c) => `<a href="${scholarURL(decodeURIComponent(c))}" target="_blank" rel="noopener">${esc(decodeURIComponent(c))}</a>`); }
+const txOther = o => /^G:/.test(o) ? esc(groupInfo[o.slice(2)]?.label || o.slice(2)) + " (group)" : `<a href="${txURL(o)}"><i>${esc(o)}</i></a>`;
+function txShow(name){
+  const page = document.getElementById("taxonPage"), det = document.getElementById("detail");
+  document.documentElement.classList.add("tx-only"); page.hidden = false; try { sim.stop(); } catch (e) {}
+  if (!txHomeEl) txHomeEl = {parent: det.parentNode, next: det.nextSibling, title: document.title};
+  if (det.parentNode !== txHomeEl.parent) txHomeEl.parent.insertBefore(det, txHomeEl.next);   /* rescue it before the page is rewritten */
+  const nav = `<nav class="txnav" aria-label="Taxon pages"><b>Sporae Dispersae · taxon pages</b><a href="#taxa">All names, A to Z</a>
+    <a href="index.html#period-${PERIOD}" data-back="${esc(name || "")}">Back to the ${esc(PLABEL)} network</a>
+    <label class="txfind">Find <input id="txQ" list="txNames" placeholder="genus or species" autocomplete="off"></label></nav>`;
+  const all = txAllNames();
+  const dl = `<datalist id="txNames">${all.map(r => `<option value="${esc(r.id)}">`).join("")}</datalist>`;
+  if (!name) {   /* A to Z */
+    const by = {}; all.forEach(r => (by[r.id[0].toUpperCase()] ||= []).push(r));
+    page.innerHTML = nav + dl + `<div class="box"><h1 id="txName">All names (${all.length})</h1><p class="meta">Every spore and pollen genus, plant and organ genus in the networks, each with its own page. Pennsylvanian species are listed on their genus's page.</p>
+      <p class="txletters">${Object.keys(by).map(L => `<a href="#txL-${L}">${L}</a>`).join(" ")}</p>` +
+      Object.entries(by).map(([L, rs]) => `<h2 id="txL-${L}">${L}</h2><p class="txaz">${rs.map(r => `<a href="${txURL(r.id)}" class="k-${r.kind}">${esc(r.id)}</a>`).join(" · ")}</p>`).join("") + `</div>`;
+    if (det.parentNode === page) txHomeEl.parent.insertBefore(det, txHomeEl.next);
+  } else {
+    const n = byId[name] || nodes.find(m => m.id.toLowerCase() === name.toLowerCase());
+    if (!n) { page.innerHTML = nav + dl + `<div class="box"><h1 id="txName"><i>${esc(name)}</i></h1><p>This name is not in the networks yet. Try the <a href="#taxa">A to Z list</a>.</p></div>`; }
+    else {
+      const sp = isSp(n), gen = sp ? n.genus : n.id, pg = PTGEN[gen], grp = groupInfo[n.group];
+      const path = txPath(n.group).concat(grp ? grp.label : n.group).concat(sp ? [gen] : []).filter((x, i, a) => x !== a[i - 1]);
+      const sis = nodes.filter(m => m.id !== n.id && m.group === n.group && (sp ? isSp(m) && m.genus === gen : m.kind === n.kind)).map(m => m.id).sort();
+      const pers = all.find(r => r.id === (sp ? gen : n.id))?.per || [];
+      const ed = txEdges(n.id), refs = new Set();
+      if (n.auth) refs.add(n.auth); ed.forEach(r => txCites(r.ref).forEach(c => refs.add(c)));
+      const dg = DIAG[gen]; if (dg && dg.type_species) txCites(dg.type_species).forEach(c => refs.add(c));
+      const kids = sp ? [] : nodes.filter(m => isSp(m) && m.genus === n.id).map(m => m.id).sort();
+      const ma = v => v == null ? "?" : (+v).toFixed(v < 10 ? 1 : 0) + " Ma";
+      const today = new Date().toISOString().slice(0, 10), link = location.origin + location.pathname + txURL(n.id);
+      page.innerHTML = nav + dl + `<article class="box txhead">
+        <p class="txpath">${path.map(esc).join(" › ")}</p>
+        <div class="txtop"><svg class="txglyph" viewBox="-15 -15 30 30" role="img" aria-label="${esc(n.id)} glyph"></svg>
+        <div><h1 id="txName" class="taxon">${esc(n.id)}</h1>
+        <p class="txauth">${n.auth ? `<a href="${scholarURL(n.id + " " + n.auth)}" target="_blank" rel="noopener" title="Search Google Scholar for the original publication">${esc(n.auth)}</a>` : "Authority not yet traced"} · ${esc(kindName[n.kind] || n.kind)}${n.yc && n.yc !== "exact" ? ` <span class="pill warn">year ${esc(n.yc)}</span>` : ""}</p>
+        ${sp ? `<p>Genus: <a href="${txURL(gen)}"><i>${esc(gen)}</i></a></p>` : ""}</div></div>
+        ${sis.length ? `<p class="txsis"><b>${sp ? "Other species of the genus" : "Others in " + esc(grp ? grp.label : n.group)}:</b> ${sis.map(id => `<a href="${txURL(id)}"><i>${esc(id)}</i></a>`).join(", ")}</p>` : ""}
+        <h2>Geological range</h2>${txRangeSVG(pg?.f, pg?.l, gen)}
+        ${pg ? `<p>First occurrence ${ma(pg.f)}${pg.fs ? ` (${esc(pg.fs)})` : ""}; last ${pg.l > 0.5 ? ma(pg.l) + (pg.ls ? ` (${esc(pg.ls)})` : "") : "living, or to the present"}.${sp ? " Range shown for the genus." : ""}</p>` : ""}
+        <p>In Sporae Dispersae: ${pers.map(k => `<a href="index.html#period-${k}" data-back="${esc(n.id)}">${esc(PERIOD_LABEL[k] || k)}</a>`).join(", ") || "–"}.</p>
+        ${kids.length ? `<h2>Species (${kids.length})</h2><p>${kids.map(id => `<a href="${txURL(id)}"><i>${esc(id)}</i></a>`).join(", ")}</p>` : ""}
+        <h2>Links to plants and organs (${ed.length})</h2>
+        ${ed.length ? `<table class="dtab txed"><thead><tr><th>Year</th><th>Link</th><th>Reference</th><th>Intervals</th></tr></thead><tbody>${ed.map(r =>
+          `<tr><td>${r.year ?? ""}</td><td>${esc(TX_TYPE[r.type] || r.type)} ${txOther(r.other)}${r.note ? `<br><span class="meta">${esc(r.note)}</span>` : ""}</td>
+           <td>${r.ref ? txRefCell(r.ref) : ""}</td><td class="meta">${r.per.map(k => esc(PERIOD_LABEL[k] || k)).join(", ")}</td></tr>`).join("")}</tbody></table>` : `<p>No links recorded yet.</p>`}
+      </article>
+      <div id="txDetailSlot"></div>
+      <article class="box txfoot"><h2>References</h2><ul>${[...refs].map(r => `<li><a href="${scholarURL(r)}" target="_blank" rel="noopener">${esc(r)}</a></li>`).join("")}</ul>
+        <h2>Cite this page</h2><p class="txcite">Sporae Dispersae (${today.slice(0, 4)}). <i>${esc(n.id)}</i>. ${esc(link)} (accessed ${today}).</p>
+        <p class="meta">Built from the same data as the networks, and not yet checked taxon by taxon: trust the cited papers over this page.</p></article>`;
+      document.getElementById("txDetailSlot").appendChild(det);
+      state.sel = n.id; state.selZone = null; render();
+      const gl = d3.select(page.querySelector(".txglyph")).append("g");
+      if (sporeGenus(n) && MG[gen]) drawSpore(gl, morphOf(n), 12, true); else drawOrgan(gl, organOf[n.id] || (n.kind === "plant" ? "tree" : "cone"), 12);
+    }
+  }
+  const q = document.getElementById("txQ"); q.onchange = () => { const v = q.value.trim(); if (v) location.hash = txURL(v); };
+  page.querySelectorAll("a[data-back]").forEach(a => a.onclick = () => { try { if (a.dataset.back) sessionStorage.setItem("selAfter", a.dataset.back); } catch (e) {} });
+  document.title = (name ? name + " · " : "All names · ") + "Sporae Dispersae taxon pages";
+  window.scrollTo(0, 0);
+}
+function txLeave(){ const page = document.getElementById("taxonPage"), det = document.getElementById("detail");
+  document.documentElement.classList.remove("tx-only"); page.hidden = true; if (txHomeEl) document.title = txHomeEl.title;
+  if (txHomeEl && det.parentNode !== txHomeEl.parent) txHomeEl.parent.insertBefore(det, txHomeEl.next);
+  fitted = false; render(); try { sim.alpha(0.3).restart(); } catch (e) {} if (typeof fitView === "function") setTimeout(fitView, 50); }
+addEventListener("hashchange", () => {
+  const m = /^#taxon\/(.+)$/.exec(location.hash || ""), nm = m ? decodeURIComponent(m[1]).replace(/_/g, " ") : location.hash === "#taxa" ? "" : null;
+  if (nm === null) { if (document.documentElement.classList.contains("tx-only")) { if (/^#period-/.test(location.hash) && location.hash !== "#period-" + PERIOD) location.reload(); else txLeave(); } return; }
+  const home = nm ? txHome(nm) : PERIOD; if (home && home !== PERIOD) { location.reload(); return; } txShow(nm); });
+if (TX_HASH !== null) setTimeout(() => txShow(TX_HASH), 0);
+
 /* arriving from the time tree: open the genus it asked for */
 try { const want = sessionStorage.getItem("selAfter"); if (want) { sessionStorage.removeItem("selAfter"); setTimeout(() => { if (byId[want]) { select(want); document.getElementById("detail").scrollIntoView({block: "start"}); } }, 700); } } catch (e) {}
 </script>
 
 <style>
+/* taxon pages (Nannotax-style) */
+html.tx-only .wrap > :not(#aiNote):not(#taxonPage):not(.foot){display:none !important}
+#taxonPage{max-width:980px; margin:0 auto}
+#taxonPage .box{margin:12px 0}
+.txnav{display:flex; flex-wrap:wrap; gap:6px 22px; align-items:baseline; margin:14px 0 6px; font-size:14.5px}
+.txnav b{font-size:15px} .txfind input{font:inherit; padding:3px 7px; border:1px solid var(--rule); border-radius:6px; background:var(--panel); color:var(--ink); width:200px}
+.txpath{font-size:13px; color:var(--muted); margin:0 0 8px}
+.txtop{display:flex; gap:18px; align-items:center}
+.txglyph{width:120px; height:120px; flex:none}
+#txName{font-size:30px; margin:0; font-style:italic} .txauth{margin:4px 0}
+#taxonPage h2{font-size:17px; margin:18px 0 6px}
+.txrange{width:100%; height:auto; display:block} .txgts{font-size:10px; fill:var(--ink)}
+.txed{width:100%; table-layout:fixed} .txed td{vertical-align:top} .txed th:nth-child(1){width:60px} .txed th:nth-child(2){width:38%} .txed th:nth-child(4){width:130px}
+.txaz{line-height:1.9} .txaz a{font-style:italic} .txaz a.k-plant, .txaz a.k-organ{color:var(--plant)}
+.txletters a{margin-right:6px; font-weight:600}
+.txcite{font-family:var(--mono, monospace); font-size:13px}
+p.txlink{margin-top:14px; font-weight:600}
+html.tx-only #detail{max-width:none}
 /* the guided tour: a spotlight over one part of the page and a small card beside it */
 .tour-hole{position:fixed; z-index:90; border-radius:10px; box-shadow:0 0 0 9999px rgba(10,14,12,.5); outline:2px solid var(--accent); outline-offset:2px;
   pointer-events:none; transition:top .25s, left .25s, width .25s, height .25s}
