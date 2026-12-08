@@ -613,7 +613,7 @@ body.ttfull-open{overflow:hidden}
   </div>
   <header>
     <h1 id="pageTitle">Sporae Dispersae: spores and their parent plants, 1780 to now</h1>
-    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Click a spore, organ or plant to show its links. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
+    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Click a spore, organ or plant to show its links, and every link beyond them that connects back to it; the rest of the cloud moves aside. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
   </header>
 
   <div class="bar" role="group" aria-label="Geological interval">
@@ -1210,6 +1210,8 @@ stage.appendChild(scaleBar);
 const gBack = root.append("g"), gHull = root.append("g"), gLinks = root.append("g").attr("class", "glinks"), gGlow = root.append("g"), gNodes = svg.append("g");   /* nodes sit in screen space above the zoomed world */
 nodes.forEach(n => { const [x,y] = target(n); n.x = x + (Math.random()-0.5)*60; n.y = y + (Math.random()-0.5)*60; });
 
+/* userPicked: has the reader clicked a taxon yet; reach: everything connected to it through shown links */
+var userPicked = false, reach = new Set();
 const sim = d3.forceSimulation(nodes)
   .force("link", d3.forceLink(links).id(d => d.id).distance(l => l.type==="taxon"?14:l.type==="member"?46:l.type==="affinity"?60:SPLINK.has(l.type)?40:34).strength(l => linkStrength(l)))
   .force("charge", d3.forceManyBody().strength(d => d.kind==="hub"?-240:isSp(d)?((typeof waiting==="function" && waiting(d)) || d.group==="unknown" ? -4 : -12):-60))
@@ -1217,9 +1219,19 @@ const sim = d3.forceSimulation(nodes)
   .force("x", d3.forceX(d => target(d)[0]).strength(slotPull))
   .force("y", d3.forceY(d => target(d)[1]).strength(slotPull))
   .alphaDecay(0.03);
+/* after a click: clear a space around the clicked taxon's network, pushing every unconnected point outward */
+sim.force("clear", alpha => {
+  if (!userPicked || reach.size < 2) return;
+  let cx = 0, cy = 0, k = 0; nodes.forEach(n => { if (reach.has(n.id) && n.kind !== "hub" && isFinite(n.x)) { cx += n.x; cy += n.y; k++; } });
+  if (!k) return; cx /= k; cy /= k;
+  let R = 0; nodes.forEach(n => { if (reach.has(n.id) && n.kind !== "hub" && isFinite(n.x)) R = Math.max(R, Math.hypot(n.x - cx, n.y - cy)); }); R += 60;
+  nodes.forEach(n => { if (reach.has(n.id) || n.fx != null || !isFinite(n.x)) return;
+    const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (d < R) { const f = Math.min(1, (R - d) / R) * alpha * 4; n.vx += dx / d * f * 30; n.vy += dy / d * f * 30; } });
+});
 /* in the habitat view, pen spores are pinned to their slots; elsewhere they move freely */
 function pinPens(){ nodes.forEach(n => { if (!isPen(n)) return; if (state.mode === "habitat") { if (waiting(n) || n.group === "unknown") { n.fx = n.fy = null; } else [n.fx, n.fy] = habXY(n); } else n.fx = n.fy = null; }); if (typeof pinFad === "function") pinFad(); }
-function slotPull(d){ if (d._slow) return 0; if (waiting(d) || d.group === "unknown") return 0.35;   /* a compact sphere you can still drag spores out of */ return d.kind==="hub" || (state.mode==="habitat" && isPen(d)) ? 0.9 : state.mode==="phylo" ? 0.5 : 0.22; }
+function slotPull(d){ if (d._slow) return 0; if (userPicked && reach.has(d.id) && d.kind !== "hub") return 0.06;  /* the clicked network gathers along its links */ if (waiting(d) || d.group === "unknown") return 0.35;   /* a compact sphere you can still drag spores out of */ return d.kind==="hub" || (state.mode==="habitat" && isPen(d)) ? 0.9 : state.mode==="phylo" ? 0.5 : 0.22; }
 function linkStrength(l){ if (PLACE_TYPES.has(l.type) && ((l.year != null && l.year > state.year) || inGame(typeof l.source === "object" ? l.source : byId[l.source]))) return 0; if (sid(l.target) === "G:unknown") return 0; if (l.type === "taxon" && ((typeof l.source === "object" ? l.source : byId[l.source])?._slow || (typeof l.target === "object" ? l.target : byId[l.target])?._slow)) return 0.01; if (l.type==="taxon") return 1; if (SPLINK.has(l.type)) return 0.04;
   if (state.mode === "habitat") return l.type==="member" || (l.target.kind ?? byId[l.target]?.kind)==="hub" ? 0 : 0.25; if (state.mode === "phylo") return l.type==="member"?0.25:0.35; return l.type==="affinity"?0.15:l.type==="member"?0.35:0.7; }
 let fitted = false;
@@ -1230,7 +1242,7 @@ const gMulti = gLinks.append("g").attr("class", "multiaff").style("pointer-event
 function drawMulti(){
   const segs = [];
   if (state.lcol === "aff") links.forEach(l => { if (l.type==="member"||l.type==="taxon"||!linkOn(l)) return; const a = affsOf(l); if (a.length < 2) return;
-    if (!linkVis(l)) return; const n = a.length;
+    return; const n = a.length;  /* links are drawn in plain ink now, so no affiliation stripes */
     a.forEach((ai, k) => { if (k) segs.push({l, col: affCol(ai), k, n, op: 1, w: l.type==="affinity"||SPLINK.has(l.type) ? 1.2 : 2}); }); });
   gMulti.selectAll("line").data(segs).join("line").attr("stroke-linecap", "butt")
     .attr("stroke", d => d.col).attr("stroke-width", d => d.w).attr("opacity", d => d.op)
@@ -2067,12 +2079,20 @@ function reaimIfPlaced(){
     sim.force("x").x(d => target(d)[0]); sim.force("y").y(d => target(d)[1]); sim.force("link").strength(linkStrength); sim.force("x").strength(slotPull); sim.force("y").strength(slotPull); sim.force("charge").strength(sim.force("charge").strength()); if (typeof pinPens === "function") pinPens(); sim.alpha(Math.max(sim.alpha(), 0.35)).restart(); }
   lastPlaced = sig; }
 /* links stay hidden until the reader clicks a taxon (or a group in the cladogram); then only that taxon's links show */
-let userPicked = false;
-const linkVis = l => linkOn(l) && (state.mode === "phylo" && state.grp != null ? (l.source.group===state.grp || l.target.group===state.grp) : userPicked && (l.source.id===state.sel || l.target.id===state.sel));
+/* everything reachable from the clicked taxon through shown links, however many steps out */
+function reachFrom(id){ const seen = new Set([id]), adj = new Map();
+  links.forEach(l => { if (!linkOn(l)) return; const a = l.source.id, b = l.target.id;
+    (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); });
+  /* group hubs (black dots) and "unknown" are shown when reached but not walked through: they would join everything */
+  const stop = v => (byId[v] && byId[v].kind === "hub") || v === "G:unknown";
+  const q = [id]; while (q.length) { const u = q.shift(); if (u !== id && stop(u)) continue; (adj.get(u) || []).forEach(v => { if (!seen.has(v)) { seen.add(v); q.push(v); } }); }
+  return seen; }
+const linkVis = l => linkOn(l) && (state.mode === "phylo" && state.grp != null ? (l.source.group===state.grp || l.target.group===state.grp) : userPicked && reach.has(l.source.id) && reach.has(l.target.id));
 function render(){
   reaimIfPlaced(); if (typeof drawCardGlyphs === "function") setTimeout(drawCardGlyphs, 0);
-  const neigh = new Set(userPicked ? [state.sel] : []);
-  links.forEach(l => { if (userPicked && linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
+  reach = userPicked && state.sel != null ? reachFrom(state.sel) : new Set();
+  const neigh = new Set(reach);
+  links.forEach(l => { if (false && userPicked && linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
   selNeigh = neigh;
   const grpOn = () => state.mode === "phylo" && state.grp != null;
   const grpEnds = new Set(); if (grpOn()) grpLinks(state.grp).forEach(l => { grpEnds.add(l.source.id); grpEnds.add(l.target.id); });
@@ -2081,7 +2101,8 @@ function render(){
     .attr("stroke", linkColor)
     .attr("stroke-width", l => l.type==="member"||l.type==="taxon"?0.8:l.type==="affinity"||SPLINK.has(l.type)?1.2:2)
     .attr("stroke-dasharray", l => l.type==="affinity"||l.type==="compare-sp"?"1.5 4":(l.yc!=="exact" && l.type!=="member" && l.type!=="taxon"?"6 4":null))
-    .attr("opacity", l => linkVis(l) ? 1 : 0);
+    .attr("opacity", l => linkVis(l) ? (l.source.id===state.sel || l.target.id===state.sel ? 1 : 0.8) : 0)
+    .style("stroke", l => linkVis(l) ? "var(--ink)" : null);  /* shown links in the page's ink: black by day, white by night */
   if (window.__hitSel) window.__hitSel.style("pointer-events", l => linkVis(l) ? "stroke" : "none");
   drawMulti(); if (window.__linkPin && window.__linkPin.pinned) setTimeout(() => window.__linkPin.again(), 0);
   nodeSel.attr("display", d => d.id !== "G:unknown" && inRegion(d) && spOn(d) && ecoOn(d) && !(state.mode==="habitat" && d.kind==="hub") ? null : "none")
@@ -2460,7 +2481,8 @@ document.getElementById("detail").addEventListener("click", e => {
   else if (t.dataset.zone) { state.selZone = t.dataset.zone; if (state.mode !== "habitat") setMode("habitat"); else render(); }
   else if (t.dataset.ref) { const li = document.getElementById("ref-" + slug(t.dataset.ref)); if (li) { li.scrollIntoView({behavior:"smooth", block:"center"}); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); } }
 });
-function select(id){ userPicked = true; state.sel = id; state.grp = null; render(); }
+function select(id){ userPicked = true; state.sel = id; state.grp = null; render();
+  if (typeof sim !== "undefined") { sim.force("x").strength(slotPull); sim.force("y").strength(slotPull); sim.alpha(Math.max(sim.alpha(), 0.6)).restart(); } }
 /* ---------- keyboard: ← → the next spore in its group, ↑ ↓ the next group, PgUp PgDn the next period ---------- */
 function sporeRing(){   /* the spores now showing, grouped in the order of the groups, alphabetical within each */
   const vis = SPORES.filter(n => inRegion(n) && ecoOn(n));
@@ -2650,7 +2672,7 @@ function drawTimelineMarker(){
   document.getElementById("yearOut").textContent = YMAX; document.getElementById("sYear").textContent = YMAX;
   document.getElementById("tl").setAttribute("aria-label", `Timeline of milestones in naming and linking ${PLABEL} spores`);
   if (IS_PENN) return;
-  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Click a spore, organ or plant to show its links. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
+  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Click a spore, organ or plant to show its links, and every link beyond them that connects back to it; the rest of the cloud moves aside. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
   if (!PC) document.querySelector('.seg button[data-mode="habitat"]').style.display = "none";
   document.getElementById("speciesBox").style.display = "none";
   document.getElementById("sSpecies").style.display = "none";
