@@ -613,7 +613,7 @@ body.ttfull-open{overflow:hidden}
   </div>
   <header>
     <h1 id="pageTitle">Sporae Dispersae: spores and their parent plants, 1780 to now</h1>
-    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Click a spore, organ or plant to show its links, and every link beyond them that connects back to it; the rest of the cloud moves aside. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
+    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Click a spore, organ or plant to show its links; each further click adds that taxon's links, click the current one again to drop it, or press Esc to clear them all. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
   </header>
 
   <div class="bar" role="group" aria-label="Geological interval">
@@ -1211,7 +1211,7 @@ const gBack = root.append("g"), gHull = root.append("g"), gLinks = root.append("
 nodes.forEach(n => { const [x,y] = target(n); n.x = x + (Math.random()-0.5)*60; n.y = y + (Math.random()-0.5)*60; });
 
 /* userPicked: has the reader clicked a taxon yet; reach: everything connected to it through shown links */
-var userPicked = false, reach = new Set();
+var userPicked = false, reach = new Set(), picked = new Set();  /* picked: every taxon clicked so far; their links stay shown */
 const sim = d3.forceSimulation(nodes)
   .force("link", d3.forceLink(links).id(d => d.id).distance(l => l.type==="taxon"?14:l.type==="member"?46:l.type==="affinity"?60:SPLINK.has(l.type)?40:34).strength(l => linkStrength(l)))
   .force("charge", d3.forceManyBody().strength(d => d.kind==="hub"?-240:isSp(d)?((typeof waiting==="function" && waiting(d)) || d.group==="unknown" ? -4 : -12):-60))
@@ -1231,7 +1231,7 @@ sim.force("clear", alpha => {
 });
 /* in the habitat view, pen spores are pinned to their slots; elsewhere they move freely */
 function pinPens(){ nodes.forEach(n => { if (!isPen(n)) return; if (state.mode === "habitat") { if (waiting(n) || n.group === "unknown") { n.fx = n.fy = null; } else [n.fx, n.fy] = habXY(n); } else n.fx = n.fy = null; }); if (typeof pinFad === "function") pinFad(); }
-function slotPull(d){ if (d._slow) return 0; if (userPicked && reach.has(d.id) && d.kind !== "hub") return 0.06;  /* the clicked network gathers along its links */ if (waiting(d) || d.group === "unknown") return 0.35;   /* a compact sphere you can still drag spores out of */ return d.kind==="hub" || (state.mode==="habitat" && isPen(d)) ? 0.9 : state.mode==="phylo" ? 0.5 : 0.22; }
+function slotPull(d){ if (d._slow) return 0; if (userPicked && reach.has(d.id) && d.kind !== "hub") return 0.12;  /* the clicked network gathers along its links */ if (waiting(d) || d.group === "unknown") return 0.35;   /* a compact sphere you can still drag spores out of */ return d.kind==="hub" || (state.mode==="habitat" && isPen(d)) ? 0.9 : state.mode==="phylo" ? 0.5 : 0.22; }
 function linkStrength(l){ if (PLACE_TYPES.has(l.type) && ((l.year != null && l.year > state.year) || inGame(typeof l.source === "object" ? l.source : byId[l.source]))) return 0; if (sid(l.target) === "G:unknown") return 0; if (l.type === "taxon" && ((typeof l.source === "object" ? l.source : byId[l.source])?._slow || (typeof l.target === "object" ? l.target : byId[l.target])?._slow)) return 0.01; if (l.type==="taxon") return 1; if (SPLINK.has(l.type)) return 0.04;
   if (state.mode === "habitat") return l.type==="member" || (l.target.kind ?? byId[l.target]?.kind)==="hub" ? 0 : 0.25; if (state.mode === "phylo") return l.type==="member"?0.25:0.35; return l.type==="affinity"?0.15:l.type==="member"?0.35:0.7; }
 let fitted = false;
@@ -2087,10 +2087,11 @@ function reachFrom(id){ const seen = new Set([id]), adj = new Map();
   const stop = v => (byId[v] && byId[v].kind === "hub") || v === "G:unknown";
   const q = [id]; while (q.length) { const u = q.shift(); if (u !== id && stop(u)) continue; (adj.get(u) || []).forEach(v => { if (!seen.has(v)) { seen.add(v); q.push(v); } }); }
   return seen; }
-const linkVis = l => linkOn(l) && (state.mode === "phylo" && state.grp != null ? (l.source.group===state.grp || l.target.group===state.grp) : userPicked && reach.has(l.source.id) && reach.has(l.target.id));
+const linkVis = l => linkOn(l) && (state.mode === "phylo" && state.grp != null ? (l.source.group===state.grp || l.target.group===state.grp) : picked.has(l.source.id) || picked.has(l.target.id));
 function render(){
   reaimIfPlaced(); if (typeof drawCardGlyphs === "function") setTimeout(drawCardGlyphs, 0);
-  reach = userPicked && state.sel != null ? reachFrom(state.sel) : new Set();
+  /* each clicked taxon and its immediate neighbours */
+  reach = new Set(picked); links.forEach(l => { if (linkOn(l) && (picked.has(l.source.id) || picked.has(l.target.id))) { reach.add(l.source.id); reach.add(l.target.id); } });
   const neigh = new Set(reach);
   links.forEach(l => { if (false && userPicked && linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
   selNeigh = neigh;
@@ -2101,7 +2102,7 @@ function render(){
     .attr("stroke", linkColor)
     .attr("stroke-width", l => l.type==="member"||l.type==="taxon"?0.8:l.type==="affinity"||SPLINK.has(l.type)?1.2:2)
     .attr("stroke-dasharray", l => l.type==="affinity"||l.type==="compare-sp"?"1.5 4":(l.yc!=="exact" && l.type!=="member" && l.type!=="taxon"?"6 4":null))
-    .attr("opacity", l => linkVis(l) ? (l.source.id===state.sel || l.target.id===state.sel ? 1 : 0.8) : 0)
+    .attr("opacity", l => linkVis(l) ? 1 : 0)
     .style("stroke", l => linkVis(l) ? "var(--ink)" : null);  /* shown links in the page's ink: black by day, white by night */
   if (window.__hitSel) window.__hitSel.style("pointer-events", l => linkVis(l) ? "stroke" : "none");
   drawMulti(); if (window.__linkPin && window.__linkPin.pinned) setTimeout(() => window.__linkPin.again(), 0);
@@ -2481,7 +2482,10 @@ document.getElementById("detail").addEventListener("click", e => {
   else if (t.dataset.zone) { state.selZone = t.dataset.zone; if (state.mode !== "habitat") setMode("habitat"); else render(); }
   else if (t.dataset.ref) { const li = document.getElementById("ref-" + slug(t.dataset.ref)); if (li) { li.scrollIntoView({behavior:"smooth", block:"center"}); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); } }
 });
-function select(id){ userPicked = true; state.sel = id; state.grp = null; render();
+function select(id){ userPicked = true;
+  if (picked.has(id) && state.sel === id && picked.size > 1) { picked.delete(id); id = [...picked].pop(); }  /* clicking the current taxon again drops its links */
+  else picked.add(id);
+  state.sel = id; state.grp = null; render();
   if (typeof sim !== "undefined") { sim.force("x").strength(slotPull); sim.force("y").strength(slotPull); sim.alpha(Math.max(sim.alpha(), 0.6)).restart(); } }
 /* ---------- keyboard: ← → the next spore in its group, ↑ ↓ the next group, PgUp PgDn the next period ---------- */
 function sporeRing(){   /* the spores now showing, grouped in the order of the groups, alphabetical within each */
@@ -2672,7 +2676,7 @@ function drawTimelineMarker(){
   document.getElementById("yearOut").textContent = YMAX; document.getElementById("sYear").textContent = YMAX;
   document.getElementById("tl").setAttribute("aria-label", `Timeline of milestones in naming and linking ${PLABEL} spores`);
   if (IS_PENN) return;
-  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Click a spore, organ or plant to show its links, and every link beyond them that connects back to it; the rest of the cloud moves aside. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
+  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Click a spore, organ or plant to show its links; each further click adds that taxon's links, click the current one again to drop it, or press Esc to clear them all. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
   if (!PC) document.querySelector('.seg button[data-mode="habitat"]').style.display = "none";
   document.getElementById("speciesBox").style.display = "none";
   document.getElementById("sSpecies").style.display = "none";
@@ -2767,6 +2771,7 @@ const dl = document.getElementById("names");
 nodes.filter(n=>n.kind!=="hub").map(n=>n.id).sort().forEach(id => { const o=document.createElement("option"); o.value=id; dl.appendChild(o); });
 document.getElementById("search").onchange = e => { const v = e.target.value.trim().toLowerCase(); const hit = nodes.find(n => n.kind!=="hub" && n.id.toLowerCase()===v) || nodes.find(n => n.kind!=="hub" && n.id.toLowerCase().startsWith(v)); if (hit) { state.selZone = null; select(hit.id); } };
 let timer = null;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && picked.size && !(window.__linkPin && window.__linkPin.pinned)) { picked.clear(); userPicked = false; render(); sim.force("x").strength(slotPull); sim.force("y").strength(slotPull); sim.alpha(0.5).restart(); } });
 document.getElementById("play").onclick = e => {
   if (timer) { clearInterval(timer); timer=null; e.target.textContent="Play"; return; }
   if (state.year >= YMAX) state.year = YMIN;
