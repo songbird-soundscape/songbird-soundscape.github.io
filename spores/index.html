@@ -16,8 +16,9 @@
 #year{-webkit-appearance:none; appearance:none; height:22px; background:transparent}
 #year::-webkit-slider-runnable-track{height:6px; border-radius:3px; background:var(--rainbow, var(--rule))}
 #year::-moz-range-track{height:6px; border-radius:3px; background:var(--rainbow, var(--rule))}
-#year::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; margin-top:-5px; border-radius:50%; background:var(--panel); border:2px solid var(--ink); cursor:pointer}
-#year::-moz-range-thumb{width:13px; height:13px; border-radius:50%; background:var(--panel); border:2px solid var(--ink); cursor:pointer}
+#year::-webkit-slider-thumb{-webkit-appearance:none; width:0; height:0; border:0; visibility:hidden}
+#year:disabled{opacity:1; pointer-events:none; cursor:default}
+#year::-moz-range-thumb{width:0; height:0; border:0; visibility:hidden}
 .affleg span{white-space:nowrap} .affleg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; font-size:12px} .affleg i{display:inline-block; width:14px; height:4px; border-radius:2px; margin-right:4px; vertical-align:middle}
 .srcbar{display:inline-block; width:150px; height:8px; border-radius:4px; vertical-align:middle; margin:0 6px} .srcends{font-family:var(--mono); font-size:11.5px}
 .vouchdlg{max-width:min(920px, 96vw)}
@@ -612,7 +613,7 @@ body.ttfull-open{overflow:hidden}
   </div>
   <header>
     <h1 id="pageTitle">Sporae Dispersae: spores and their parent plants, 1780 to now</h1>
-    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Move the year to watch names appear and links form. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
+    <p class="sub" id="pageSub">Pennsylvanian spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into. Click a spore, organ or plant to show its links. Switch views to arrange the same network by when it was learned, by relationships, or by supposed habitat. Click anything for the sources behind it.</p>
   </header>
 
   <div class="bar" role="group" aria-label="Geological interval">
@@ -638,8 +639,8 @@ body.ttfull-open{overflow:hidden}
         <button type="button" id="vouchBtn" class="playbtn" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l6 6L26 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Vouch for a link</b></span></button>
       </div></div>
     <div class="yearbox">
-      <button id="play" type="button" aria-label="Play through the years">Play</button>
-      <input type="range" id="year" min="1780" max="2025" step="1" value="2025" aria-label="Year">
+      <button id="play" type="button" aria-hidden="true" tabindex="-1" style="visibility:hidden">Play</button>
+      <input type="range" id="year" min="1780" max="2025" step="1" value="2025" aria-label="Source-year colour scale" disabled tabindex="-1">
       <output id="yearOut" for="year">2025</output>
     </div>
     <div class="field"><span>Spore size</span>
@@ -1229,8 +1230,8 @@ const gMulti = gLinks.append("g").attr("class", "multiaff").style("pointer-event
 function drawMulti(){
   const segs = [];
   if (state.lcol === "aff") links.forEach(l => { if (l.type==="member"||l.type==="taxon"||!linkOn(l)) return; const a = affsOf(l); if (a.length < 2) return;
-    const on = l.source.id===state.sel || l.target.id===state.sel, n = a.length;
-    a.forEach((ai, k) => { if (k) segs.push({l, col: affCol(ai), k, n, op: on ? 1 : 0.7, w: l.type==="affinity"||SPLINK.has(l.type) ? 1.2 : 2}); }); });
+    if (!linkVis(l)) return; const n = a.length;
+    a.forEach((ai, k) => { if (k) segs.push({l, col: affCol(ai), k, n, op: 1, w: l.type==="affinity"||SPLINK.has(l.type) ? 1.2 : 2}); }); });
   gMulti.selectAll("line").data(segs).join("line").attr("stroke-linecap", "butt")
     .attr("stroke", d => d.col).attr("stroke-width", d => d.w).attr("opacity", d => d.op)
     .attr("stroke-dasharray", d => `5 ${5 * (d.n - 1)}`).attr("stroke-dashoffset", d => -5 * d.k);
@@ -2065,10 +2066,13 @@ function reaimIfPlaced(){
   if (lastPlaced !== null && sig !== lastPlaced && typeof sim !== "undefined") {
     sim.force("x").x(d => target(d)[0]); sim.force("y").y(d => target(d)[1]); sim.force("link").strength(linkStrength); sim.force("x").strength(slotPull); sim.force("y").strength(slotPull); sim.force("charge").strength(sim.force("charge").strength()); if (typeof pinPens === "function") pinPens(); sim.alpha(Math.max(sim.alpha(), 0.35)).restart(); }
   lastPlaced = sig; }
+/* links stay hidden until the reader clicks a taxon (or a group in the cladogram); then only that taxon's links show */
+let userPicked = false;
+const linkVis = l => linkOn(l) && (state.mode === "phylo" && state.grp != null ? (l.source.group===state.grp || l.target.group===state.grp) : userPicked && (l.source.id===state.sel || l.target.id===state.sel));
 function render(){
   reaimIfPlaced(); if (typeof drawCardGlyphs === "function") setTimeout(drawCardGlyphs, 0);
-  const neigh = new Set([state.sel]);
-  links.forEach(l => { if (linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
+  const neigh = new Set(userPicked ? [state.sel] : []);
+  links.forEach(l => { if (userPicked && linkOn(l) && (l.source.id===state.sel || l.target.id===state.sel)) { neigh.add(l.source.id); neigh.add(l.target.id); } });
   selNeigh = neigh;
   const grpOn = () => state.mode === "phylo" && state.grp != null;
   const grpEnds = new Set(); if (grpOn()) grpLinks(state.grp).forEach(l => { grpEnds.add(l.source.id); grpEnds.add(l.target.id); });
@@ -2077,7 +2081,8 @@ function render(){
     .attr("stroke", linkColor)
     .attr("stroke-width", l => l.type==="member"||l.type==="taxon"?0.8:l.type==="affinity"||SPLINK.has(l.type)?1.2:2)
     .attr("stroke-dasharray", l => l.type==="affinity"||l.type==="compare-sp"?"1.5 4":(l.yc!=="exact" && l.type!=="member" && l.type!=="taxon"?"6 4":null))
-    .attr("opacity", l => !linkOn(l) ? 0 : grpOn() ? (l.source.group===state.grp || l.target.group===state.grp ? 1 : 0.04) : (l.source.id===state.sel || l.target.id===state.sel) ? 1 : SPLINK.has(l.type) ? 0.45 : 0.7);
+    .attr("opacity", l => linkVis(l) ? 1 : 0);
+  if (window.__hitSel) window.__hitSel.style("pointer-events", l => linkVis(l) ? "stroke" : "none");
   drawMulti(); if (window.__linkPin && window.__linkPin.pinned) setTimeout(() => window.__linkPin.again(), 0);
   nodeSel.attr("display", d => d.id !== "G:unknown" && inRegion(d) && spOn(d) && ecoOn(d) && !(state.mode==="habitat" && d.kind==="hub") ? null : "none")
     .attr("opacity", d => named(d) ? grpOn() ? (grpEnds.has(d.id) || (d.kind==="hub" && d.group===state.grp) ? 1 : 0.12) : (neigh.size>1 && !neigh.has(d.id) && d.kind!=="hub" ? 0.6 : 1) : (state.ghosts ? 0.13 : 0));
@@ -2455,7 +2460,7 @@ document.getElementById("detail").addEventListener("click", e => {
   else if (t.dataset.zone) { state.selZone = t.dataset.zone; if (state.mode !== "habitat") setMode("habitat"); else render(); }
   else if (t.dataset.ref) { const li = document.getElementById("ref-" + slug(t.dataset.ref)); if (li) { li.scrollIntoView({behavior:"smooth", block:"center"}); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); } }
 });
-function select(id){ state.sel = id; state.grp = null; render(); }
+function select(id){ userPicked = true; state.sel = id; state.grp = null; render(); }
 /* ---------- keyboard: ← → the next spore in its group, ↑ ↓ the next group, PgUp PgDn the next period ---------- */
 function sporeRing(){   /* the spores now showing, grouped in the order of the groups, alphabetical within each */
   const vis = SPORES.filter(n => inRegion(n) && ecoOn(n));
@@ -2568,7 +2573,7 @@ function drawMilestones(){
     a.append("circle").attr("cx", b * D).attr("cy", TLY + 9 + k * D).attr("r", 2.1).attr("fill", colOf(p)).attr("stroke", css("--panel")).attr("stroke-width", 0.6);
     pubNodes.push({y: p.year, a, key: p.key, fill: colOf(p)}); });
   /* milestones: a numbered Reinschospora glyph on the axis, and below the timeline a numbered list in full, so every one reads */
-  const list = document.getElementById("msList"), goYear = y => { stopPlay?.(); state.year = y; document.getElementById("year").value = y; document.getElementById("yearOut").textContent = y; render(); };
+  const list = document.getElementById("msList"), goYear = y => {};  /* year slider retired for now: the rainbow stays as the source-year colour key */
   if (list) list.innerHTML = ""; let lastBadge = null;
   (DATA.milestones || []).slice().sort((a, b) => a[0] - b[0]).forEach(([y, t], i) => {
     const x = tx(y), num = i + 1;
@@ -2642,10 +2647,10 @@ function drawTimelineMarker(){
     b.onclick = () => { if (k === PERIOD) return; location.hash = "period-" + k; location.reload(); }; seg.appendChild(b); });
   document.getElementById("pageTitle").textContent = `Sporae Dispersae: ${PLABEL} spores and their parent plants`;
   const yi = document.getElementById("year"); yi.min = YMIN; yi.max = YMAX; yi.value = state.year;
-  document.getElementById("yearOut").textContent = YMIN; document.getElementById("sYear").textContent = YMIN;
+  document.getElementById("yearOut").textContent = YMAX; document.getElementById("sYear").textContent = YMAX;
   document.getElementById("tl").setAttribute("aria-label", `Timeline of milestones in naming and linking ${PLABEL} spores`);
   if (IS_PENN) return;
-  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Move the year to watch names appear and links form. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
+  document.getElementById("pageSub").textContent = `${PLABEL} spore and pollen genera, the plant organs they were found in, and the whole plants those organs were assembled into, mostly from Balme's (1995) catalogue of in situ spores. Click a spore, organ or plant to show its links. Switch views to arrange the network by when it was learned, by relationships (a simplified cladogram), or by supposed habitat in each region. Click anything for the sources behind it.`;
   if (!PC) document.querySelector('.seg button[data-mode="habitat"]').style.display = "none";
   document.getElementById("speciesBox").style.display = "none";
   document.getElementById("sSpecies").style.display = "none";
@@ -2752,8 +2757,7 @@ document.getElementById("play").onclick = e => {
 let discYear = null;
 function stopPlay(){ if (timer) { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play"; } }
 function modeYear(m){
-  if (m !== "discovery" && state.mode === "discovery") { discYear = state.year; stopPlay(); state.year = YMAX; }
-  else if (m === "discovery" && state.mode !== "discovery") state.year = discYear ?? YMAX;
+  stopPlay(); state.year = YMAX;  /* year slider retired for now: every view shows everything named to date */
   document.getElementById("year").value = state.year; document.getElementById("yearOut").textContent = state.year;
 }
 /* the page title follows the view and the interval */
