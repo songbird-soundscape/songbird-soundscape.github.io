@@ -2375,7 +2375,7 @@ function showSpecies(n){
     s.push(`<p><b>Species-level links.</b></p><ul>${rel.sort((a,b)=>(a.year||0)-(b.year||0)).map(say).join("")}</ul>`);
   } else s.push(`<p><b>Species-level links.</b> None recorded yet. Its affinity follows its genus, ${tax(g)}.</p>`);
   if (n.kind==="sp-spore") { if (LEVEL_MAPS) s.push(`<div class="geo" data-geo="sp:${esc(n.id)}" data-root="${esc(n.genus)}"><p class="meta">Loading where it has been found…</p></div>`); s.push(sporeCard(n.genus, true)); }
-  if (n.note) s.push(`<p><b>Notes.</b> ${linkRefs(n.note)}</p>`);
+  if (n.note && /Needs checking/.test(n.note)) s.push(`<p><span class="pill warn">needs checking</span> This record has not yet been checked against its sources; see the note below.</p>`); if (n.note) s.push(`<p><b>Notes.</b> ${linkRefs(n.note)}</p>`);
   s.push(ecoBlock(n));
   s.push(`<p style="color:var(--muted)">Source of this entry: ${linkRefs(n.src || "")}.</p>`);
   s.push(txLinkP(n.id));
@@ -2443,7 +2443,7 @@ function showDetail(){
   if (story) s.push(`<p><b>How it was tied in.</b> ${story}</p>`);
   if (IS_PENN && !isSpore(n) && n.kind !== "hub") s.push(`<div class="lit" data-lit="${esc(String(n.id).split(" ")[0])}" data-kind="plant"><p class="meta">Loading further records from the literature…</p></div>`);
   if (n.kind === "hub" && LEVEL_MAPS) s.push(`<div class="geo" data-geo="grp:${esc(n.group)}"><p class="meta">Loading where its spores and pollen have been found…</p></div>`);
-  if (n.note) s.push(`<p><b>Notes.</b> ${linkRefs(n.note)}</p>`);
+  if (n.note && /Needs checking/.test(n.note)) s.push(`<p><span class="pill warn">needs checking</span> This record has not yet been checked against its sources; see the note below.</p>`); if (n.note) s.push(`<p><b>Notes.</b> ${linkRefs(n.note)}</p>`);
   const zs = (zonesOf[n.id]||[]).map(id => hz[id]);
   s.push(ecoBlock(n));
   if (zs.length) s.push(`<p><b>Habitat reading.</b> ${zs.map(h => `<span class="ref" data-zone="${h.id}">${esc(h.label)}</span> (${esc(h.confidence)})`).join("; ")}${isSpore(n) ? ", inherited from its parent plants" : ""}.</p>`);
