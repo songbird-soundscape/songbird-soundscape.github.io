@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Records of detrital pollen from peat and lake sediment cores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f1f4f0,#101512); --panel:light-dark(#ffffff,#171e1a); --band:light-dark(#e9efe8,#1d2621); --ink:light-dark(#18211c,#e4ebe6); --muted:light-dark(#5b685f,#9aa89f); --rule:light-dark(#d5ddd6,#2b3630);
+  --accent:light-dark(#21808a,#4fc2cc); --ice:light-dark(#3a64a8,#8fb3ec); --sea:light-dark(#21808a,#4fc2cc); --orb:light-dark(#7a6a8a,#b7a6c9); --sun:light-dark(#b56a1c,#e9a65c);
+  --tree:light-dark(#2d6a4c,#6cc095); --med:light-dark(#9b3b2a,#e48a70); --peat:light-dark(#7a4f2a,#c99a6b); --lake:light-dark(#3a64a8,#8fb3ec);
+  --s1:light-dark(#c0392b,#ff8a7a); --s2:light-dark(#1f7a4d,#5fd39a); --s3:light-dark(#6a3fb5,#b79cf0); --s4:light-dark(#b8860b,#f2c14e); --s5:light-dark(#0f6c8a,#62c6e6); --s6:light-dark(#a33c7a,#f08cc8); --s7:light-dark(#4d5a12,#c4d35f); --s8:light-dark(#8a4b1f,#e8a06a);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)} a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.notice{font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--rule);padding:10px 0} .notice b{color:var(--ink)}
+h1{font-family:var(--display);font-weight:650;font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:28px 0 10px;max-width:22ch}
+.lede{max-width:72ch;margin:0 0 8px} .lede.m{color:var(--muted);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:18px 0 8px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 11px;cursor:pointer;border-right:1px solid var(--rule)} .seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--panel)} button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);font-size:13px}
+.fig{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px 10px 4px;position:relative}
+#plot svg{display:block;width:100%;height:auto;user-select:none} #plot text{font:13px var(--body);fill:var(--muted)} #plot .lab{fill:var(--ink);font:600 14px var(--body)} #plot .sub{font-size:12px} #plot .leg{font-size:12px} #plot .mis{font:12px var(--mono)} #plot .ax{font:12px var(--mono)}
+.rng input{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink)}.rng button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.txpop{position:absolute;z-index:20;display:grid;gap:4px;max-width:290px;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 6px 18px rgb(0 0 0 / .18);font-size:13px}.txpop[hidden]{display:none}
+.vcase svg text,.tx svg text,.paly svg text{fill:var(--ink)}
+.vcase{margin-top:22px;border-top:1px dashed var(--rule);padding-top:6px}.vgrid{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:16px;margin-top:10px}@media(max-width:860px){.vgrid{grid-template-columns:1fr}}
+.paly{margin:28px 0;border-top:1px solid var(--rule);padding-top:8px}.palybox{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--panel);margin-top:8px}#palySel{font:inherit;font-size:13px;padding:4px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);margin-left:6px}
+.tx{margin:28px 0;border-top:1px solid var(--rule);padding-top:8px}.txgrid{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:20px}@media(max-width:760px){.txgrid{grid-template-columns:1fr}}
+.txc{display:grid;gap:10px;align-content:start}.txc label{display:grid;gap:4px;font-size:13px}.txc select{font:inherit;font-size:13px;padding:4px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink)}.txc b{font-weight:600;color:var(--ink)}
+.txpre{display:flex;flex-wrap:wrap;gap:6px}.txpre button{font:inherit;font-size:12px;padding:3px 8px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);cursor:pointer}.txpre button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#txOut .big{font-size:2.1rem;font-weight:700;line-height:1.1}#txOut p{margin:.3em 0}#txMap,#txBars{margin-top:10px}
+.read{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--rule);font:13px var(--mono);color:var(--muted);padding:6px 8px;min-height:2.2em}
+.map{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px;margin:18px 0 14px}
+#map svg{display:block;width:100%;height:auto} #map .site{cursor:pointer} #map .site:focus-visible circle{stroke:var(--accent);stroke-width:2}
+.maphead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:2px 6px 8px}
+.maphead b{font-family:var(--display);font-size:18px;color:var(--ink);font-weight:650}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#mapInfo{font-size:14px;padding:6px 8px 2px;min-height:2.4em}
+.disc{max-width:78ch;margin:30px 0 50px} .disc h2{font-family:var(--display);font-weight:650;font-size:24px;margin:30px 0 6px} .disc h3{font-family:var(--display);font-size:18px;margin:20px 0 4px}
+.src{font-size:13.5px;color:var(--muted)} .chk{color:var(--med);font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="notice"><b>AI-assisted web reference: still mopping away the slop.</b> Built with help from AI and has not been thoroughly inspected for accuracy. Please trust the cited papers over this page. A working draft of the peat pollen comparative project.</p>
+<h1>Records of detrital pollen from peat and lake sediment cores</h1>
+<p class="lede" style="margin-top:-4px">Long records set against ice, sea and orbit, and stand-scale records (small forest hollows, small and varved lakes) that resolve forest succession over a few centuries.</p>
+<p class="lede">Each row shares one time axis. At the top, the three orbital cycles and the summer sunshine they make at 65°N; then global ice volume and deep-ocean temperature from benthic foraminifera, and the sea level that ice volume implies; then the land: tree pollen from a peat (Tenaghi Philippon) and a lake (Ohrid), forest pollen from three last-glacial records, and the span of every long record in the candidate list.</p>
+<p class="lede m">How each record works, with pictures: <button type="button" class="exopen" data-explain="orbit">Milankovitch cycles</button><button type="button" class="exopen" data-explain="d18o">δ¹⁸O, forams and paleothermometry</button><button type="button" class="exopen" data-explain="sea">Sea level</button><button type="button" class="exopen" data-explain="pollen">Pollen, plants and climate</button><button type="button" class="exopen" data-explain="align">Lining up the curves</button> or click <b style="color:var(--accent)">?</b> beside any curve.</p>
+<p class="lede m">Shaded columns are the warm (odd-numbered) marine isotope stages. Drag across the upper panels to zoom; double-click to go back. Switch "Records" to the stand-scale set to see forest succession over a few centuries, and pick a short time span or type your own. In "Record spans", click a panel's name (left) to find its source on Google Scholar. In "Record spans", click a bar to draw that record in "Selected records" (up to eight at once), or click its name to open the paper on Google Scholar. ● marks records with archived counts that give a full curve, ◐ a shorter core at the same site, ○ archived data still to be harmonized, × none found yet.</p>
+<div class="map"><div class="maphead"><b>Where the records are</b><span><span class="sw" style="background:var(--peat)"></span>peat, mire or swamp</span><span><span class="sw" style="background:var(--lake)"></span>lake</span><span><span class="sw" style="border:2px solid var(--ink)"></span>drawn as a curve below</span><span>dot size: length of record</span></div>
+<div id="map"></div><div id="mapInfo" role="status">Click a dot to see the records there.</div></div>
+<div class="ctl"><span>Records</span><span class="seg" id="sets"></span><span class="hint" id="setTxt"></span></div>
+<div class="ctl"><span>Time span</span><span class="seg" id="spans"></span><span class="hint" id="rangeTxt"></span></div>
+<div class="ctl"><span>Or choose</span><form id="rng" class="rng" autocomplete="off"><label>from <input id="rFrom" size="9" placeholder="0 yr"></label> <label>to <input id="rTo" size="9" placeholder="500 yr"></label> ago <button type="submit">Show</button></form><span class="hint">write yr, ka or Ma (a bare number is ka)</span></div>
+<div class="ctl"><span>Core depth</span><span class="seg" id="depthU"></span><span class="hint" id="depthTxt"></span></div>
+<div class="ctl"><span>Order records by</span><span class="seg" id="order"></span><span class="hint" id="orderTxt"></span></div>
+<div class="fig"><div id="plot"></div><div id="pickInfo" class="src" style="padding:6px 8px"></div><div class="read" id="read">Move along the panels to read the values at one moment.</div></div>
+<section class="paly" id="paly" hidden>
+<h2>Pollen diagram (palynogram) for one stand-scale record</h2>
+<p class="lede">The classic way palynologists draw a core: time runs down the page, oldest at the bottom, and each taxon gets its own silhouette, its width the percentage of pollen. Succession reads as one silhouette swelling while another thins. Pick a record below, or click its bar in "Record spans". Click a taxon's name for its Wikipedia page, PalDat and Google Scholar.</p>
+<label class="eyebrow">Record <select id="palySel"></select></label>
+<div id="palyBox" class="palybox"></div>
+<div class="read" id="palyRead" style="position:static">Move over the diagram to read one sample.</div>
+<p class="src" id="palyNote"></p>
+</section>
+<section class="tx" id="tx">
+<h2>Thought experiment: how long would the walk take?</h2>
+<p class="lede">Suppose a tree could only advance as far as its seed travels, once per generation: a seed lands, grows up, and only when it bears its own crop can the next step be taken. Pick a species and a core, and this works out how long the walk from its glacial refuge to that exact spot would take. Then try the extremes: the farthest wind, the earliest cones, a jay or a nutcracker carrying the seed, or a young red squirrel settling a few territories away with a cone. Straight lines, no barriers, no bad years: the most generous walk possible. If even that is too slow for what the pollen shows, something else was moving the trees.</p>
+<div class="txgrid">
+<div class="txc">
+<label>Species <select id="txSp"></select></label>
+<label>Core <select id="txCore"></select></label>
+<div class="txpre" id="txPre"></div>
+<label>Years to first good seed crop <b id="txGv"></b><input type="range" id="txG" min="2" max="90" step="1"></label>
+<label>Wait for a mast year, per generation <b id="txWv"></b><input type="range" id="txW" min="0" max="12" step="1"></label>
+<label>Seed travel per generation <b id="txDv"></b><input type="range" id="txD" min="0" max="1000" step="1"></label>
+<label>Chance a generation gets a long jump <b id="txPv"></b><input type="range" id="txP" min="0" max="10" step="0.1"></label>
+<label>Long-jump distance <b id="txLv"></b><input type="range" id="txL" min="0" max="1000" step="1"></label>
+</div>
+<div class="txo"><div id="txOut"></div><div id="txMap"></div><div id="txBars"></div></div>
+</div>
+<p class="src" id="txSrc"></p>
+<div class="vcase" id="vcase" hidden>
+<h3>Case study: islands in a vanished lake</h3>
+<p class="lede">Proglacial Lake Ojibway covered the Abitibi lowlands of Québec and Ontario until it drained into James Bay about 8,200 years ago. Within a few centuries the drained lowlands were already boreal forest, faster than walking trees could manage. <a id="vcRef" target="_blank" rel="noopener">Vogel et al. (2024)</a> dated when six tree taxa arrived at 15 small lakes and bogs, and tested three routes: (A) a front walking north from the lake's southern shore, (B) seed spreading from the four islands they studied, which were forested centuries before the lake drained, and (C) seed spreading from the closest island of all. Pick a taxon.</p>
+<div class="txpre" id="vcTax"></div>
+<div class="vgrid"><div id="vcMap"></div><div><div id="vcRates"></div><div id="vcTime"></div></div></div>
+<p class="src" id="vcNote"></p>
+</div>
+</section>
+<div class="disc" id="disc"></div>
+
+</div>
+<script>
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const sch = q => "https://scholar.google.com/scholar?q=" + encodeURIComponent(q);
+let D, X0 = 0, X1 = 500, SET = "long";
+const NOW = -0.076;   /* 2026 CE in ka BP (BP = before 1950) */
+const fmtT = (k, unit) => { const big = unit === "ka" || (unit !== "yr" && Math.abs(X1 - X0) > 20);
+  if (!big){ const y = Math.round(k * 1000); return (y < 0 ? "AD " + (1950 - y) : y.toLocaleString() + " yr BP") + (y >= 0 && y < 1950 && X1 - X0 <= 3 ? " (AD " + (1950 - y) + ")" : ""); }
+  return Math.abs(k) >= 1000 ? (k / 1000).toFixed(2) + " Ma" : (Math.abs(k) < 10 ? k.toFixed(1) : k.toFixed(0)) + " ka"; };
+const ACTIVE = () => D.all.filter(c => SET === "both" || c.set === SET || c.set === "both");
+const SHORT = () => X1 - X0 < 20;   /* in short spans, list only records with samples inside the view */
+const hasData = c => { const cv = D.curves[c.id]; if (!cv) return false; let n = 0; for (const r of cv) if (r.ka >= X0 && r.ka <= X1 && ++n >= 2) return true; return false; };
+const SHOWN = () => SHORT() ? ACTIVE().filter(hasData) : ACTIVE();
+const REC = id => D.all.find(c => c.id === id);
+const SPANS = [[NOW,0.5,"Last 500 yr"],[NOW,2,"Last 2,000 yr"],[NOW,12,"Holocene (0–12 ka)"],[0,150,"Last glacial cycle (0–150 ka)"],[0,500,"Five cycles (0–500 ka)"],[0,1500,"Mid-Pleistocene Transition (0–1.5 Ma)"]];
+function wrapTxt(t, n){ const out = []; let cur = ""; String(t || "").split(" ").forEach(w => { if ((cur + " " + w).trim().length > n && cur){ out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }); if (cur) out.push(cur); return out; }
+function series(rows, key){ const m = (X1 - X0) * .02; return rows.filter(r => r[key] != null && r.ka >= X0 - m && r.ka <= X1 + m).map(r => [r.ka, r[key]]); }
+function draw(){
+  drawMap(); if (D.scomp) drawPaly();
+  const box = document.getElementById("plot"), W = Math.max(600, box.clientWidth), L = 210, R = 16;
+  const x = k => L + (k - X0) / (X1 - X0) * (W - L - R);
+  const ZN = ["tropics", "subtropics", "mid-latitudes", "high latitudes"], zi = c => c.zone == null ? 9 : ZN.indexOf(c.zone), num = (v, d) => v == null ? d : +v;
+  const cmp = { span: (a, b) => b.span_ka - a.span_ka,
+    lat: (a, b) => num(b.lat, -999) - num(a.lat, -999),
+    zone: (a, b) => zi(a) - zi(b) || num(b.coast_km, -1e4) - num(a.coast_km, -1e4),
+    coast: (a, b) => num(b.coast_km, -1e4) - num(a.coast_km, -1e4) };
+  const cand = SHOWN().filter(c => c.span_ka > 0 || c.set === "succ").sort((a, b) => cmp[ORD](a, b) || b.span_ka - a.span_ka);
+  const RH = 16, small = X1 - X0 < 10, lastS = [...PICK].reverse().find(k => D.scomp[k]);
+  const panels0 = [
+    {id:"ecc", sch:"https://scholar.google.com/scholar?q=Laskar+2004+A+long-term+numerical+solution+for+the+insolation+quantities+of+the+Earth", lab:"Eccentricity", sub:"100 and 405 kyr", h:46, col:"--orb", rows:D.orbit, key:"ecc"},
+    {id:"obl", sch:"https://scholar.google.com/scholar?q=Laskar+2004+A+long-term+numerical+solution+for+the+insolation+quantities+of+the+Earth", lab:"Obliquity (°)", sub:"41 kyr", h:46, col:"--orb", rows:D.orbit, key:"obl_deg"},
+    {id:"prec", sch:"https://scholar.google.com/scholar?q=Laskar+2004+A+long-term+numerical+solution+for+the+insolation+quantities+of+the+Earth", lab:"Precession", sub:"e·sin ϖ, 19–23 kyr", h:46, col:"--orb", rows:D.orbit, key:"prec"},
+    {id:"ins", sch:"https://scholar.google.com/scholar?q=Berger+1978+Long-term+variations+of+daily+insolation+and+Quaternary+climatic+changes", lab:"Insolation 65°N", sub:"21 June, W/m²", h:70, col:"--sun", rows:D.orbit, key:"insol65N"},
+    {id:"lr", sch:"https://scholar.google.com/scholar?q=Lisiecki+Raymo+2005+A+Pliocene-Pleistocene+stack+of+57+globally+distributed+benthic+d18O+records", lab:"Benthic δ¹⁸O (‰)", sub:"LR04; up = less ice", h:100, col:"--ice", rows:D.lr04, key:"d18O", flip:true},
+    {id:"sea", sch:"https://scholar.google.com/scholar?q=Spratt+Lisiecki+2016+A+Late+Pleistocene+sea+level+stack", lab:"Sea level (m)", sub:"Spratt & Lisiecki 2016", h:86, col:"--sea", rows:D.sea, key:"sea_m", band:["lo","up"]},
+    {id:"tp", sch:"https://scholar.google.com/scholar?q=Koutsodendris+2023+Tenaghi+Philippon+pollen", lab:"Tenaghi Philippon", sub:"peat · tree pollen % · open data to 500 ka (core spans 1.35 Ma)", h:140, col:"--tree", rows:D.tenaghi, key:"AP", extra:[["temperate","--s5",1,"temperate trees"],["mediterranean","--med",1]]},
+    {id:"oh", sch:"https://scholar.google.com/scholar?q=Sadori+2016+Pollen-based+paleoenvironmental+and+paleoclimatic+change+at+Lake+Ohrid+last+500+ka", lab:"Lake Ohrid", sub:"lake · tree pollen %", h:120, col:"--tree", rows:D.ohrid, key:"AP", extra:[["mediterranean","--med",1]]},
+    {id:"ac", sch:"https://scholar.google.com/scholar?q=Sanchez+Goni+2017+The+ACER+pollen+and+charcoal+database", lab:"Forest pollen %", sub:"ACER, last glacial", h:110, acer:true},
+  ];
+  const panels = panels0.filter(p => !small || (!["ecc","obl","prec","ins","lr","sea"].includes(p.id) && (p.acer ? D.acer.filter(a => a.ka >= X0 && a.ka <= X1).length > 8 : (p.rows || []).filter(r => r.ka >= X0 && r.ka <= X1).length > 8))).concat([
+    {id:"sel", lab:"Selected records", sub:"tree pollen %; click bars below", h:150, picked:true},
+    ...(false ? [{id:"comp", lab:"Leading trees", sub: lastS ? "% of land pollen: " + REC(lastS).record.slice(0, 22) : "last stand record picked", h:130, comp:true}] : []),
+    {id:"cd", lab:"Record spans", sub: SET === "long" ? "tan peat · blue lake · ● curve ◐ shorter core ○ links × none" : "tan hollow/peat · blue lake · ● decadal ◐ coarser × paper only", h: RH * cand.length + 60 + (ORD === "zone" ? RH * new Set(cand.map(c => c.zone)).size : 0), spans:true}]);
+  let y = 22, g = "";
+  const H = 22 + panels.reduce((a, p) => a + p.h + 14 + (p.id === "tp" && DU !== "off" ? 16 : 0), 0) + 24;
+  /* MIS: warm stages shaded */
+  const mis = D.mis.map(m => ({b: m.boundary, ka: +m.ka})).sort((a, b) => a.ka - b.ka); let lo = 0;
+  mis.forEach((m, i) => { const n = +m.b.split("/")[0]; if (n % 2 === 1 && m.ka > X0 && lo < X1) g += `<rect x="${x(Math.max(lo, X0))}" y="16" width="${x(Math.min(m.ka, X1)) - x(Math.max(lo, X0))}" height="${H - 36}" fill="${css("--band")}"/>`;
+    const mid = (lo + m.ka) / 2; if (mid > X0 && mid < X1 && (x(m.ka) - x(lo)) > 14) g += `<text class="mis" x="${x(mid)}" y="12" text-anchor="middle">${n}</text>`; lo = m.ka; });
+  const yS = [];
+  panels.forEach(p => {
+    const top = y, bot = y + p.h; yS.push([p, top, bot]); p._bot = bot;
+    const EXK = {ecc:"orbit", obl:"orbit", prec:"orbit", ins:"orbit", lr:"d18o", sea:"sea", tp:"pollen", oh:"pollen", ac:"pollen"}[p.id];
+    const LX = EXK ? 30 : 8;
+    if (EXK) g += `<g class="exbtn" data-explain="${EXK}" role="button" tabindex="0" aria-label="Explain ${esc(p.lab)}" transform="translate(16 ${top + 10})"><circle r="9"/><text text-anchor="middle" y="4">?</text><title>How this record works</title></g>`;
+    const subL = wrapTxt(p.sub, 30); p._legY = top + 30 + subL.length * 15;
+    g += (p.sch ? `<a href="${p.sch}" target="_blank" rel="noopener"><text class="lab" x="${LX}" y="${top + 15}" style="text-decoration:underline;text-decoration-thickness:1px;cursor:pointer">${esc(p.lab)}</text><title>Find the source on Google Scholar</title></a>` : `<text class="lab" x="${LX}" y="${top + 15}">${esc(p.lab)}</text>`) + subL.map((t, i) => `<text class="sub" x="${LX}" y="${top + 31 + i * 15}">${esc(t)}</text>`).join("") + `<line x1="${L}" x2="${W - R}" y1="${bot}" y2="${bot}" stroke="${css("--rule")}"/>`;
+    if (p.picked){
+      if (!PICK.length){ g += `<text x="${(L + W) / 2}" y="${top + p.h / 2}" text-anchor="middle">Click a bar in "Record spans" (or a dot on the map) to draw that record here; stand-scale records also get a pollen diagram below.</text>`; y = bot + 14; return; }
+      const yv = v => bot - 6 - v / 100 * (p.h - 12);
+      [0, 50, 100].forEach(v => g += `<text class="ax" x="${L - 4}" y="${yv(v) + 4}" text-anchor="end">${v}</text><line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="${css("--rule")}" stroke-dasharray="2 5"/>`);
+      PICK.forEach((k, i) => { const cv = (D.curves[k] || []).filter(r => r.ka >= X0 - (X1 - X0) * .02 && r.ka <= X1 + (X1 - X0) * .02), col = css(SCOL[i % 8]);
+        const c = REC(k), nm = c ? String(c.record).replace(/\s+(SG|MAG|OLO|LT|CO|BDP)\S*.*$/, "") : k;
+        if (cv.length) g += `<path d="M${cv.map(r => x(Math.min(Math.max(r.ka, X0), X1)).toFixed(1) + "," + yv(r.AP).toFixed(1)).join("L")}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+        g += `<text x="${W - R - 4}" y="${top + 12 + i * 13}" text-anchor="end" style="fill:${col};font-size:11px">${esc(nm)}${D.curves[k] ? "" : " (no archived counts)"}${DU !== "off" && D.depth && D.depth[k] ? ", " + fmtD(D.depth[k][0][1]) + "–" + fmtD(D.depth[k][D.depth[k].length - 1][1], k) + " deep" : ""}</text>`; });
+      y = bot + 14; return; }
+    if (p.comp){
+      if (!lastS){ g += `<text x="${(L + W) / 2}" y="${top + p.h / 2}" text-anchor="middle">Pick a stand-scale record to see its leading trees here.</text>`; y = bot + 14; return; }
+      const sc = D.scomp[lastS], rows = sc.rows.filter(r => r[0] >= X0 - (X1 - X0) * .02 && r[0] <= X1 + (X1 - X0) * .02), mx = Math.max(10, ...rows.flatMap(r => r.slice(1)));
+      const yv = v => bot - 6 - v / mx * (p.h - 12), TC = ["--s2","--s3","--s4","--s5","--s6","--s7"];
+      [0, Math.round(mx / 2), Math.round(mx)].forEach(v => g += `<text class="ax" x="${L - 4}" y="${yv(v) + 4}" text-anchor="end">${v}</text><line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="${css("--rule")}" stroke-dasharray="2 5"/>`);
+      sc.taxa.forEach((t, j) => { const pts = rows.map(r => [r[0], r[j + 1]]); if (pts.length) g += `<path d="M${pts.map(v => x(Math.min(Math.max(v[0], X0), X1)).toFixed(1) + "," + yv(v[1]).toFixed(1)).join("L")}" fill="none" stroke="${css(TC[j % 6])}" stroke-width="1.5"/>`;
+        g += `<text x="${W - R - 4}" y="${top + 12 + j * 12}" text-anchor="end" style="fill:${css(TC[j % 6])};font-size:11px;font-style:italic">${esc(t)}</text>`; });
+      if (!rows.length) g += `<text x="${(L + W) / 2}" y="${top + p.h / 2}" text-anchor="middle">No samples in this time span: this record covers ${fmtT(REC(lastS).young_ka, "yr")} to ${fmtT(REC(lastS).span_ka, "yr")}.</text>`;
+      y = bot + 14; return; }
+    if (p.spans){ cand.forEach((c, i) => { const yy = top + 52 + i * RH + (ORD === "zone" ? RH * cand.slice(0, i + 1).filter((c, j) => j === 0 || cand[j - 1].zone !== c.zone).length : 0), peat = /peat|mire|bog|swamp|marsh|hollow/i.test(c.archive), st = STAT(c), k = c.id, pi = PICK.indexOf(k);
+        const vis = c.set === "succ" ? [Math.max(X0, c.young_ka ?? X0), Math.min(X1, c.span_ka)] : [X0, Math.min(X1, c.span_ka)];
+        const bx0 = c.set === "succ" ? x(Math.max(vis[0], X0)) + (vis[0] <= X0 ? 12 : 0) : x(X0) + 12, bx1 = c.span_ka > 0 && vis[1] > vis[0] ? x(vis[1]) : bx0;
+        const w0 = c.best_from != null ? Math.max(X0, c.best_from) : null, w1 = c.best_from != null ? Math.min(X1, c.best_from + .5) : null;
+        const win = c.set === "succ" && w0 != null && w1 > w0 ? `<rect x="${Math.max(bx0, x(w0))}" y="${yy + 2}" width="${Math.max(1.5, x(w1) - Math.max(bx0, x(w0)))}" height="4" fill="${css("--ink")}" opacity=".55" pointer-events="none"/>` : "";
+        const glyph = st === "curve" ? `<circle cx="${L + 5}" cy="${yy + 4}" r="3.6" fill="${css("--ink")}"/>` : st === "short" ? `<path d="M${L + 5},${yy + .4} a3.6,3.6 0 0 0 0,7.2 z" fill="${css("--ink")}"/><circle cx="${L + 5}" cy="${yy + 4}" r="3.6" fill="none" stroke="${css("--ink")}"/>` : st === "links" ? `<circle cx="${L + 5}" cy="${yy + 4}" r="3.3" fill="none" stroke="${css("--ink")}" stroke-width="1.2"/>` : `<path d="M${L + 2.5},${yy + 1.5} l5,5 m0,-5 l-5,5" stroke="${css("--muted")}"/>`;
+        g += `<a href="${esc(c.scholar)}" target="_blank" rel="noopener"><text x="${L - 6}" y="${yy + 9}" text-anchor="end" style="font-size:12px;fill:${css(peat ? "--peat" : "--lake")};text-decoration:underline">${esc(String(c.record).slice(0, 28))}</text><title>Open the paper on Google Scholar</title></a>${glyph}
+        <g class="bar" data-k="${esc(k || "")}" tabindex="0" role="button" aria-pressed="${pi >= 0}" style="cursor:pointer"><rect x="${bx0}" y="${yy}" width="${Math.max(c.span_ka > 0 ? 1 : 0, bx1 - bx0)}" height="8" rx="2" fill="${pi >= 0 ? css(SCOL[pi % 8]) : css(peat ? "--peat" : "--lake")}" opacity="${SEL && c.lat != null && (+c.lat).toFixed(1) + "," + (+c.lon).toFixed(1) === SEL ? 1 : .9}" ${pi >= 0 ? `stroke="${css("--ink")}" stroke-width="1.2"` : ""}><title>${esc(c.record)} · ${esc(c.archive)} · ${c.set === "succ" ? (c.span_ka > 0 ? fmtT(c.young_ka, "yr") + " to " + fmtT(c.span_ka, "yr") : "no archived counts") : c.span_ka + " ka"} · ${esc(c.status || "")}. Click to draw it in Selected records.</title></rect>${win}</g>`;
+        const val = ORD === "span" ? (c.set === "succ" && !(c.span_ka > 0) ? "paper only" : c.span_ka > X1 ? "→ " + fmtT(c.span_ka, c.span_ka < 20 ? "yr" : "ka") : c.set === "succ" && c.young_ka > X1 ? "older than this view" : "")
+          : (c.lat == null ? "no coordinates" : `${Math.abs(c.lat).toFixed(1)}°${c.lat >= 0 ? "N" : "S"} · ${c.coast_km < 0 ? "at sea" : c.coast_km + " km from the sea"}`);
+        if (val) g += `<rect x="${W - R - 6 - val.length * 6.2}" y="${yy - 2}" width="${val.length * 6.2 + 6}" height="13" rx="2" fill="${css("--panel")}" opacity=".92"/><text x="${W - R - 2}" y="${yy + 8.5}" text-anchor="end" style="font-size:11px">${val}</text>`;
+        const prev = cand[i - 1];
+        if (ORD === "zone" && (!prev || prev.zone !== c.zone)) g += `<line x1="${L - 150}" x2="${W - R}" y1="${yy - 2}" y2="${yy - 2}" stroke="${css("--muted")}" stroke-width=".8"/><text x="${x(X0) + 14}" y="${yy - 4}" style="font-size:9.5px;font-weight:600">${esc(c.zone || "no coordinates")}</text>`;
+        if (ORD === "lat" && prev && prev.lat >= 0 && c.lat < 0) g += `<line x1="${L - 150}" x2="${W - R}" y1="${yy - 2}" y2="${yy - 2}" stroke="${css("--muted")}" stroke-dasharray="3 3"/><text x="${x(X0) + 14}" y="${yy - 4}" style="font-size:9.5px;font-weight:600">equator</text>`; });
+      y = bot + 14; return; }
+    const lines = p.acer ? [...new Set(D.acer.map(a => a.site))].map((s, i) => [D.acer.filter(a => a.site === s && a.ka >= X0 - 2 && a.ka <= X1 + 2).map(a => [a.ka, a.pct]), ["--tree","--accent","--sun"][i], s]) :
+      [[series(p.rows, p.key), p.col, p.lab]].concat((p.extra || []).map(([k, c, o]) => [series(p.rows, k), c, k, o]));
+    const all = lines.flatMap(l => l[0].map(v => v[1])); if (p.band) series(p.rows, p.band[0]).concat(series(p.rows, p.band[1])).forEach(v => all.push(v[1]));
+    if (!all.length){ g += `<text x="${(L + W) / 2}" y="${top + p.h / 2}" text-anchor="middle">no data in this span</text>`; y = bot + 14; return; }
+    let mn = Math.min(...all), mx = Math.max(...all); if (mx === mn) mx = mn + 1; const pad = (mx - mn) * .06; mn -= pad; mx += pad;
+    const yv = v => p.flip ? top + 4 + (v - mn) / (mx - mn) * (p.h - 8) : bot - 4 - (v - mn) / (mx - mn) * (p.h - 8);
+    p._y = yv; p._mn = mn; p._mx = mx;
+    [mn + pad, (mn + mx) / 2, mx - pad].forEach((v, i) => g += `<text class="ax" x="${L - 6}" y="${yv(v) + 4}" text-anchor="end">${p.extra || p.acer ? Math.round(v) + "%" : Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(Math.abs(v) < 30 ? 1 : 0)}</text>` + (i === 1 ? `<line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="${css("--rule")}" stroke-dasharray="2 6"/>` : ""));
+    if (p.band){ const a = series(p.rows, p.band[0]), b = series(p.rows, p.band[1]).reverse();
+      g += `<path d="M${a.map(v => x(v[0]) + "," + yv(v[1])).join("L")}L${b.map(v => x(v[0]) + "," + yv(v[1])).join("L")}Z" fill="${css(p.col)}" opacity=".15"/>`; }
+    if (p.key === "sea_m"){ g += `<line x1="${L}" x2="${W - R}" y1="${yv(0)}" y2="${yv(0)}" stroke="${css("--muted")}" stroke-dasharray="3 4"/>`; }
+    if (p.extra && lines[0][0].length){ const a = lines[0][0], xa = v => x(Math.min(Math.max(v, X0), X1)).toFixed(1);
+      g += `<path d="M${xa(a[0][0])},${bot - 4}L${a.map(v => xa(v[0]) + "," + yv(v[1]).toFixed(1)).join("L")}L${xa(a[a.length - 1][0])},${bot - 4}Z" fill="${css(p.col)}" opacity=".16"/>`; }
+    lines.forEach(([pts, col, nm, op]) => { if (!pts.length) return;
+      g += `<path d="M${pts.map(v => x(Math.min(Math.max(v[0], X0), X1)).toFixed(1) + "," + yv(v[1]).toFixed(1)).join("L")}" fill="none" stroke="${css(col)}" stroke-width="${op ? 1.3 : 1.5}" opacity="${op || 1}"/>`; });
+    if (p.acer || p.extra){ const leg = p.acer ? lines.map(l => [l[2], l[1]]) : [[ "all trees", p.col ], ...(p.extra || []).map(e => [e[3] || e[0], e[1]])];
+      g += leg.map((l, i) => { const yy = p._legY + 4 + i * 15; return `<line x1="30" x2="48" y1="${yy - 4}" y2="${yy - 4}" stroke="${css(l[1])}" stroke-width="2.5"/><text class="leg" x="54" y="${yy}" style="fill:${css(l[1])}">${esc(String(l[0]).length > 21 ? String(l[0]).slice(0, 20) + "…" : l[0])}</text>`; }).join(""); }
+    y = bot + 14 + (p.id === "tp" && DU !== "off" ? 16 : 0); });
+  const HIT = (yS.find(v => v[0].spans) || [0, H])[1];   /* crosshair and zoom work above the span bars, so the bars stay clickable */
+  /* time axis */
+  const span = X1 - X0, raw = span / 9, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw);
+  const tl = k => span > 20 ? fmtT(k, "ka") : (Math.round(k * 1000) || 0).toLocaleString() + (k === Math.ceil(X0 / step) * step ? " yr BP" : "");
+  for (let k = Math.ceil(X0 / step) * step; k <= X1 + 1e-9; k += step) { const kk = Math.round(k / step) * step; g += `<line x1="${x(kk)}" x2="${x(kk)}" y1="${H - 26}" y2="${H - 21}" stroke="${css("--muted")}"/><text class="ax" x="${x(kk)}" y="${H - 8}" text-anchor="middle">${tl(kk)}</text>`;
+    const tpP = panels.find(q => q.id === "tp"), dz = tpP && DU !== "off" ? depthAt("tp", kk) : null;
+    if (dz != null && x(kk) > L + 40) g += `<text x="${x(kk)}" y="${tpP._bot + 13}" text-anchor="middle" style="font:11px var(--mono);fill:${css("--peat")}">${fmtD(dz)}</text>`; }
+  { const tpP = panels.find(q => q.id === "tp"); if (tpP && DU !== "off") g += `<text x="${L - 6}" y="${tpP._bot + 13}" text-anchor="end" style="font:11px var(--body);fill:${css("--peat")}">core depth</text>`; }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stacked records against time">${g}<line id="cross" x1="0" x2="0" y1="16" y2="${H - 26}" stroke="${css("--ink")}" stroke-width=".8" opacity="0"/><rect id="brush" y="16" height="${H - 42}" fill="${css("--accent")}" opacity="0"/><rect id="hit" x="${L}" y="0" width="${W - L - R}" height="${HIT}" fill="transparent" style="cursor:crosshair"/></svg>`;
+  box.querySelectorAll(".bar").forEach(el => { const go = () => togglePick(el.dataset.k); el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
+  const svg = box.querySelector("svg"), cross = svg.querySelector("#cross"), brush = svg.querySelector("#brush"), hit = svg.querySelector("#hit");
+  const toKa = ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W; return X0 + (px - L) / (W - L - R) * (X1 - X0); };
+  const near = (rows, key, k) => { let b = null, d = 1e9; for (const r of rows){ if (r[key] == null) continue; const dd = Math.abs(r.ka - k); if (dd < d){ d = dd; b = r; } } return d < (X1 - X0) / 40 ? b : null; };
+  let start = null;
+  hit.onmousemove = ev => { const k = toKa(ev); cross.setAttribute("x1", x(k)); cross.setAttribute("x2", x(k)); cross.setAttribute("opacity", .6);
+    const f = (r, key, d) => r ? (+r[key]).toFixed(d) : "–", o = near(D.orbit, "ecc", k), l = near(D.lr04, "d18O", k), s = near(D.sea, "sea_m", k), t = near(D.tenaghi, "AP", k), h = near(D.ohrid, "AP", k);
+    const m = D.mis.map(m => ({b: m.boundary, ka: +m.ka})).sort((a, b) => a.ka - b.ka).find(m => m.ka >= k);
+    const pk = PICK.map(id => { const r = near(D.curves[id] || [], "AP", k), c = REC(id); return r && c ? `${String(c.record).slice(0, 18)} trees ${(+r.AP).toFixed(0)}%` : null; }).filter(Boolean).join(" · ");
+    const dTp = fmtD(depthAt("tp", k)), dPk = PICK.map(id => { const z = fmtD(depthAt(id, k), id), c = REC(id); return z && c ? `${String(c.record).slice(0, 18)} at ${z}` : null; }).filter(Boolean).join(" · ");
+    const dTxt = DU === "off" ? "" : [dTp ? "Tenaghi core at " + dTp : "", dPk].filter(Boolean).join(" · ");
+    document.getElementById("read").textContent = (dTxt ? dTxt + " · " : "") + (X1 - X0 < 10 ? `${fmtT(k)}${pk ? " · " + pk : ""}` : `${fmtT(k)} · MIS ${m ? m.b.split("/")[0] : "?"} · ecc ${f(o,"ecc",4)} · obliquity ${f(o,"obl_deg",2)}° · insolation ${f(o,"insol65N",0)} W/m² · δ18O ${f(l,"d18O",2)}‰ · sea ${f(s,"sea_m",0)} m · Tenaghi trees ${f(t,"AP",0)}% · Ohrid trees ${f(h,"AP",0)}%${pk ? " · " + pk : ""}`);
+    if (start != null){ const a = Math.min(start, k), b = Math.max(start, k); brush.setAttribute("x", x(a)); brush.setAttribute("width", x(b) - x(a)); brush.setAttribute("opacity", .12); } };
+  hit.onmouseleave = () => cross.setAttribute("opacity", 0);
+  hit.onmousedown = ev => { start = toKa(ev); };
+  hit.onmouseup = ev => { const k = toKa(ev), a = Math.min(start, k), b = Math.max(start, k); start = null; brush.setAttribute("opacity", 0); if (b - a > (X1 - X0) / 100){ X0 = Math.max(NOW, a); X1 = Math.min(1500, b); spans(); draw(); } };
+  hit.ondblclick = () => { [X0, X1] = SET === "succ" ? [NOW, 2] : [0, 500]; spans(); draw(); };
+  document.getElementById("rangeTxt").textContent = `showing ${X0 <= 0 ? "today" : fmtT(X0)} back to ${fmtT(X1)}` + (X1 - X0 < 10 ? " · orbit, ice and sea panels hidden: they barely move over a few thousand years" : "");
+}
+
+let SEL = null, PICK = [], ORD = "span";   /* PICK: site keys selected for the "Selected records" panel, in click order */
+const SCOL = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+const STAT = c => c.set === "succ" ? (c.fine ? "curve" : c.span_ka > 0 ? "short" : "none") : /^curve/.test(c.status || "") ? "curve" : /shorter core/.test(c.status || "") ? "short" : /PANGAEA|no usable/.test(c.status || "") ? "links" : "none";
+function togglePick(key){ if (!key) return; const i = PICK.indexOf(key); if (i >= 0) PICK.splice(i, 1); else { if (PICK.length >= 8) PICK.shift(); PICK.push(key); } draw(); pickInfo(); }
+const isPeat = a => /peat|mire|bog|swamp|marsh/i.test(a || "");
+function drawMap(){
+  const box = document.getElementById("map"), W = 1000, Y0 = 10, Y1 = 150;   /* 80 N to 60 S */
+  const k = W / 360, H = (Y1 - Y0) * k;
+  const groups = {}; SHOWN().filter(c => c.lat != null).forEach(c => { const key = (+c.lat).toFixed(1) + "," + (+c.lon).toFixed(1); (groups[key] = groups[key] || []).push(c); });
+  const P = (lat, lon) => [(+lon + 180) * k, (90 - lat - Y0) * k];
+  let g = `<rect width="${W}" height="${H}" fill="${css("--band")}" rx="8"/><g transform="scale(${k}) translate(0,${-Y0})"><path d="${D.land}" fill="${css("--panel")}" stroke="${css("--rule")}" stroke-width="${0.6 / k}"/></g>`;
+  [-30, 0, 30, 60].forEach(l => { const y = P(l, 0)[1]; g += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${css("--rule")}" stroke-dasharray="2 5"/><text x="4" y="${y - 3}" style="font:10px var(--mono);fill:${css("--muted")}">${l === 0 ? "equator" : Math.abs(l) + "°" + (l > 0 ? "N" : "S")}</text>`; });
+  Object.entries(groups).sort((a, b) => Math.max(...b[1].map(c => c.span_ka)) - Math.max(...a[1].map(c => c.span_ka))).forEach(([key, cs]) => {
+    const [x, y] = P(cs[0].lat, cs[0].lon), span = Math.max(...cs.map(c => c.span_ka || 0)), peat = cs.some(c => isPeat(c.archive)), r = 3 + Math.sqrt(Math.max(0, span)) / 4.5 + (cs.every(c => c.set === "succ") ? 1.5 : 0), on = SEL === key, peat2 = cs.some(c => /hollow/i.test(c.archive));
+    g += `<g class="site" tabindex="0" role="button" data-k="${key}" aria-label="${esc(cs.map(c => c.record).join("; "))}"><circle cx="${x}" cy="${y}" r="${r}" fill="${css(peat || peat2 ? "--peat" : "--lake")}" fill-opacity=".85" stroke="${css(on ? "--accent" : "--panel")}" stroke-width="${on ? 3 : 1}"/><title>${esc(cs.map(c => c.record + " (" + (c.set === "succ" ? (c.span_ka > 0 ? fmtT(c.span_ka, "yr") : "paper only") : c.span_ka + " ka") + ")").join("\n"))}</title></g>`; });
+  (SET === "succ" ? [] : D.curve_sites).forEach(c => { const [x, y] = P(c.lat, c.lon); g += `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${css("--ink")}" stroke-width="1.6" pointer-events="none"/>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="World map of the pollen records">${g}</svg>`;
+  box.querySelectorAll(".site").forEach(el => { const go = () => { SEL = el.dataset.k; drawMap(); mapInfo(groups[SEL]); const k = (groups[SEL].find(c => D.curves[c.id]) || groups[SEL][0]).id; if (!PICK.includes(k)) togglePick(k); else draw(); };
+    el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
+}
+function mapInfo(cs){
+  document.getElementById("mapInfo").innerHTML = cs.map(c => `<b><a href="${esc(c.scholar)}" target="_blank" rel="noopener">${esc(c.record)}</a></b>, ${esc(c.location)}: ${esc(c.archive)}, ${c.set === "succ" ? (c.span_ka > 0 ? fmtT(c.span_ka, "yr") + " back" : "paper only") : c.span_ka >= 1000 ? (c.span_ka / 1000).toFixed(2) + " Ma" : c.span_ka + " ka"}. <span class="src">${(+c.lat).toFixed(2)}, ${(+c.lon).toFixed(2)}; ${esc(c.coord_checked)}</span>`).join("<br>") + ` <span class="src">Its bar is highlighted in "Record spans" below.</span>`;
+}
+function pickInfo(){
+  document.getElementById("pickInfo").innerHTML = PICK.map((k, i) => { const c = REC(k) || {}, cv = D.curves[k];
+    const pg = String(c.pangaea || "").split(/\s+/).filter(u => /^http/.test(u));
+    return `<span style="color:${css(SCOL[i % 8])}">■</span> <b><a href="${esc(c.scholar)}" target="_blank" rel="noopener">${esc(c.record)}</a></b>: ${esc(c.status || "")}${cv ? `; curve from ${esc(cv[0].src)}, ${cv.length} samples to ${c.set === "succ" ? fmtT(Math.max(...cv.map(r => r.ka)), "yr") : Math.round(Math.max(...cv.map(r => r.ka))) + " ka"}` : ""}${c.set === "succ" && c.best_n ? `; best 500 yr: ${c.best_n} samples, one every ${c.best_sp} yr` : ""}${c.neotoma_url ? ` · <a href="${esc(c.neotoma_url)}" target="_blank" rel="noopener">Neotoma dataset</a>` : ""}${pg.length ? " · PANGAEA: " + pg.slice(0, 6).map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener">${j + 1}</a>`).join(" ") : ""} <button type="button" data-unpick="${esc(k)}" style="font:inherit;font-size:12px;border:1px solid var(--rule);background:none;color:var(--ink);border-radius:6px;cursor:pointer">remove</button>`; }).join("<br>");
+  document.querySelectorAll("[data-unpick]").forEach(b => b.onclick = () => togglePick(b.dataset.unpick));
+}
+let DU = "m";   /* core depth shown in metres, feet, or not at all */
+const depthKey = id => id === "tp" ? "tp" : id;
+function depthAt(key, ka){ const d = D.depth && D.depth[key]; if (!d || !d.length) return null;
+  if (ka <= d[0][0]) return ka < d[0][0] - (d[d.length - 1][0] - d[0][0]) * .02 ? null : d[0][1];
+  if (ka >= d[d.length - 1][0]) return ka > d[d.length - 1][0] * 1.02 + .01 ? null : d[d.length - 1][1];
+  let lo = 0, hi = d.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (d[m][0] <= ka) lo = m; else hi = m; }
+  const [a0, z0] = d[lo], [a1, z1] = d[hi]; return a1 === a0 ? z0 : z0 + (z1 - z0) * (ka - a0) / (a1 - a0); }
+const fmtD = (m, keyOrNull) => { if (m == null || DU === "off") return ""; const v = DU === "ft" ? m * 3.28084 : m, u = DU === "ft" ? "ft" : "m";
+  const t = v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2); return t + " " + u + (keyOrNull && D.depth_note && D.depth_note[keyOrNull] && D.depth_note[keyOrNull].check ? " (units need checking)" : ""); };
+function depthUI(){ const el = document.getElementById("depthU"), O = [["off", "Off"], ["m", "Metres"], ["ft", "Feet"]];
+  el.innerHTML = O.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${DU === k}">${t}</button>`).join("");
+  document.getElementById("depthTxt").textContent = DU === "off" ? "" : "depth below the top of the core, shown under the Tenaghi panel, in the reading line, beside picked records and on the pollen diagram (Lake Ohrid's open data give age only)";
+  el.onclick = e => { const bt = e.target.closest("button"); if (!bt) return; DU = bt.dataset.d; depthUI(); draw(); }; }
+function order(){ const el = document.getElementById("order"), O = [["span", "Length of record"], ["lat", "Latitude, north to south"], ["zone", "Climate zone, then distance inland"], ["coast", "Distance from the sea"]];
+  el.innerHTML = O.map(([k, t]) => `<button type="button" data-o="${k}" aria-pressed="${ORD === k}">${t}</button>`).join("");
+  document.getElementById("orderTxt").textContent = ORD === "span" ? "" : "distance from the sea is a stand-in for continentality (Natural Earth 1:50m coast)";
+  el.onclick = e => { const bt = e.target.closest("button"); if (!bt) return; ORD = bt.dataset.o; order(); draw(); }; }
+function sets(){ const el = document.getElementById("sets"), O = [["long", "Long records (glacial cycles)"], ["succ", "Stand-scale successions (centuries)"], ["both", "Both"]];
+  el.innerHTML = O.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${SET === k}">${t}</button>`).join("");
+  const n = D.all.filter(c => c.set === "succ"), nf = n.filter(c => c.fine).length, nd = n.filter(c => D.curves[c.id]).length;
+  document.getElementById("setTxt").textContent = SET === "long" ? "" : `${nd} stand-scale records with archived counts (${nf} sampled every 30 yr or better through some 500-yr stretch, dark mark on each bar); in spans under 20 ka only records with samples in view are listed`;
+  el.onclick = e => { const bt = e.target.closest("button"); if (!bt) return; SET = bt.dataset.s;
+    if (SET === "succ" && X1 > 20) { X0 = NOW; X1 = 2; } if (SET === "long" && X1 < 20) { X0 = 0; X1 = 500; }
+    sets(); spans(); drawMap(); draw(); }; }
+function parseT(t){ const m = String(t).trim().toLowerCase().replace(/,/g, "").match(/^(-?[\d.]+)\s*(yr|y|years?|ka|kyr|ma|myr)?$/); if (!m) return null;
+  const v = +m[1], u = m[2] || "ka"; return /^y/.test(u) ? v / 1000 : /^m/.test(u) ? v * 1000 : v; }
+function spans(){ const el = document.getElementById("spans");
+  el.innerHTML = SPANS.map(([a, b, t]) => `<button type="button" data-a="${a}" data-b="${b}" aria-pressed="${X0 === a && X1 === b}">${t}</button>`).join("");
+  el.onclick = e => { const bt = e.target.closest("button"); if (!bt) return; X0 = +bt.dataset.a; X1 = +bt.dataset.b; spans(); draw(); }; }
+/* ---------- palynogram: a classic pollen diagram for one stand-scale record ---------- */
+let PALY = null;
+function palyList(){ return D.all.filter(c => c.set === "succ" && D.scomp[c.id]); }
+function drawPaly(){
+  const sec = document.getElementById("paly"); if (!sec) return; const list = palyList();
+  if (!list.length){ sec.hidden = true; return; } sec.hidden = false;
+  const lastS = [...PICK].reverse().find(k => D.scomp[k]); if (lastS) PALY = lastS; if (!PALY || !D.scomp[PALY]) PALY = (list.find(c => c.fine) || list[0]).id;
+  const sel = document.getElementById("palySel");
+  sel.innerHTML = list.map(c => `<option value="${esc(c.id)}"${c.id === PALY ? " selected" : ""}>${esc(c.record)}${c.fine ? "" : " (coarser)"}</option>`).join("");
+  sel.onchange = () => { PALY = sel.value; drawPaly(); };
+  const c = REC(PALY), sc = D.scomp[PALY], inView = sc.rows.filter(r => r[0] >= X0 && r[0] <= X1), rows = (inView.length >= 3 ? inView : sc.rows).slice().sort((a, b) => a[0] - b[0]);
+  const full = inView.length < 3, ap = (D.curves[PALY] || []), apAt = k => { let b = null, d = 1e9; for (const r of ap){ const dd = Math.abs(r.ka - k); if (dd < d){ d = dd; b = r; } } return b ? b.AP : null; };
+  const y0 = rows[0][0], y1 = rows[rows.length - 1][0], top = 120, Hp = 460, bot = top + Hp, hasD = DU !== "off" && D.depth && D.depth[PALY], Ly = hasD ? 150 : 78, APw = 80, gap = 10, pp = 2.0;   /* pp: pixels per percent */
+  const yv = k => top + (k - y0) / Math.max(1e-6, y1 - y0) * Hp, nh = sc.nherb || 0, nt = sc.taxa.length;
+  const mx = sc.taxa.map((t, j) => Math.max(...rows.map(r => r[j + 1] || 0)));
+  let xC = Ly + APw + gap * 2; const cols = sc.taxa.map((t, j) => { const w = Math.max(26, mx[j] * pp); const o = { t, j, x: xC, w, herb: j >= nt - nh }; xC += w + gap; return o; });
+  const W = xC + 10, H = bot + 40;
+  let g = `<text x="${Ly - 8}" y="${top - 6}" text-anchor="end" class="ax">yr BP</text>` + (hasD ? `<text x="62" y="${top - 6}" text-anchor="end" class="ax" style="fill:${css("--peat")}">depth</text>` : "");
+  const span = (y1 - y0) * 1000, raw = span / 8, mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw)))), step = [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw) / 1000;
+  for (let k = Math.ceil(y0 / step) * step; k <= y1 + 1e-9; k += step){ const kk = Math.round(k / step) * step; g += `<line x1="${Ly - 4}" x2="${W - 10}" y1="${yv(kk)}" y2="${yv(kk)}" stroke="${css("--rule")}" stroke-dasharray="2 6"/><text class="ax" x="${Ly - 8}" y="${yv(kk) + 4}" text-anchor="end">${(Math.round(kk * 1000) || 0).toLocaleString()}</text>` + (hasD && depthAt(PALY, kk) != null ? `<text class="ax" x="62" y="${yv(kk) + 4}" text-anchor="end" style="fill:${css("--peat")}">${fmtD(depthAt(PALY, kk))}</text>` : ""); }
+  rows.forEach(r => g += `<line x1="${Ly}" x2="${Ly + 5}" y1="${yv(r[0])}" y2="${yv(r[0])}" stroke="${css("--muted")}"/>`);   /* sample ticks */
+  /* AP / NAP summary: trees and shrubs to the left, herbs filling to 100 */
+  const ax0 = Ly + gap, aw = APw, apPts = rows.map(r => [r[0], apAt(r[0]) ?? 0]);
+  g += `<rect x="${ax0}" y="${top}" width="${aw}" height="${Hp}" fill="${css("--sun")}" opacity=".35"/><path d="M${ax0},${yv(apPts[0][0])}${apPts.map(([k, v]) => `L${ax0 + v / 100 * aw},${yv(k)}`).join("")}L${ax0},${yv(apPts[apPts.length - 1][0])}Z" fill="${css("--tree")}" opacity=".85"/>
+    <text transform="translate(${ax0 + 3},${top - 6}) rotate(-50)" style="font-size:11px;font-weight:600">Trees &amp; shrubs | herbs</text><text class="ax" x="${ax0}" y="${bot + 14}">0</text><text class="ax" x="${ax0 + aw}" y="${bot + 14}" text-anchor="end">100%</text>`;
+  cols.forEach(o => { const col = css(o.herb ? "--sun" : "--tree"), pts = rows.map(r => [r[0], r[o.j + 1] || 0]);
+    const path = f => `M${o.x},${yv(pts[0][0])}${pts.map(([k, v]) => `L${o.x + Math.min(o.w, v * pp * f)},${yv(k)}`).join("")}L${o.x},${yv(pts[pts.length - 1][0])}Z`;
+    if (mx[o.j] < 10) g += `<path d="${path(5)}" fill="none" stroke="${col}" stroke-width=".8" opacity=".6"/>`;   /* 5x exaggeration for minor taxa */
+    g += `<line x1="${o.x}" x2="${o.x}" y1="${top}" y2="${bot}" stroke="${css("--rule")}"/><path d="${path(1)}" fill="${col}" opacity=".9"/>`;
+    g += `<text class="ptx" data-t="${esc(o.t)}" tabindex="0" role="button" transform="translate(${o.x + 3},${top - 6}) rotate(-50)" style="font-size:13px;font-style:italic;fill:${col};cursor:pointer;text-decoration:underline;text-decoration-thickness:.5px"><title>${esc(o.t)}: Wikipedia, PalDat and Google Scholar</title>${esc(o.t)}</text>`;
+    const tk = mx[o.j] >= 20 ? 20 : 10; for (let v = 0; v <= mx[o.j] + 1e-9 && v * pp <= o.w + .5; v += tk) g += `<text class="ax" x="${o.x + v * pp}" y="${bot + 14}" text-anchor="middle" style="font-size:9px">${v}</text>`; });
+  g += `<line id="pLine" x1="${Ly}" x2="${W - 10}" y1="0" y2="0" stroke="${css("--ink")}" opacity="0"/><rect id="pHit" x="${Ly}" y="${top}" width="${W - Ly - 10}" height="${Hp}" fill="transparent"/>`;
+  document.getElementById("palyBox").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Pollen diagram for ${esc(c.record)}">${g}</svg>`;
+  document.getElementById("palyNote").innerHTML = `${esc(c.record)} · ${esc(c.archive)} · ${esc(c.location || "")}. ${full ? "Fewer than three samples fall inside the time span above, so the whole record is drawn." : "Drawn for the time span chosen above."} Percentages of the land-pollen sum (trees, shrubs and upland herbs); the 10 commonest trees and shrubs and the 4 commonest herbs. Faint outlines: minor taxa ×5. Data: <a href="${esc(c.neotoma_url)}" target="_blank" rel="noopener">Neotoma dataset</a> · <a href="${esc(c.scholar)}" target="_blank" rel="noopener">paper</a>.`;
+  const svg = document.querySelector("#palyBox svg"), hit = svg.querySelector("#pHit"), line = svg.querySelector("#pLine");
+  hit.onmousemove = ev => { const r = svg.getBoundingClientRect(), yy = (ev.clientY - r.top) / r.height * H, k = y0 + (yy - top) / Hp * (y1 - y0);
+    let b = rows[0]; for (const rr of rows) if (Math.abs(rr[0] - k) < Math.abs(b[0] - k)) b = rr;
+    line.setAttribute("y1", yv(b[0])); line.setAttribute("y2", yv(b[0])); line.setAttribute("opacity", .5);
+    document.getElementById("palyRead").textContent = `${(Math.round(b[0] * 1000) || 0).toLocaleString()} yr BP${b[0] * 1000 < 1950 ? " (AD " + Math.round(1950 - b[0] * 1000) + ")" : ""}${hasD && depthAt(PALY, b[0]) != null ? " · depth " + fmtD(depthAt(PALY, b[0])) : ""} · trees & shrubs ${Math.round(apAt(b[0]) ?? 0)}% · ` + sc.taxa.map((t, j) => `${t} ${(b[j + 1] || 0).toFixed(0)}%`).join(" · "); };
+  hit.onmouseleave = () => line.setAttribute("opacity", 0);
+  svg.querySelectorAll(".ptx").forEach(el => { const go = ev => taxonLinks(el.dataset.t, el); el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
+}
+/* links for a pollen taxon name as Neotoma writes it ("Quercus", "Acer rubrum", "Pinus subg. Strobus undiff.", "Cyperaceae") */
+function taxonLinks(t, el){
+  const clean = t.replace(/\s+undiff\.?$/i, "").replace(/\s*-?type$/i, "").trim(), w = clean.split(/\s+/), genus = w[0];
+  const binom = w.length >= 2 && /^[a-z]/.test(w[1]) && !/^(subg|sect|ser)\.?$/.test(w[1]);
+  const wikiQ = clean.replace(/\bsubg\.\s*/, "subgenus ").replace(/\bsect\.\s*/, "section ");
+  const wiki = "https://en.wikipedia.org/wiki/Special:Search?go=Go&search=" + encodeURIComponent(wikiQ);
+  const isFam = /(aceae|oideae|eae)$/.test(genus);
+  const paldat = binom ? `https://www.paldat.org/pub/${encodeURIComponent(w[0] + "_" + w[1])}` : isFam ? "https://www.google.com/search?q=" + encodeURIComponent("site:paldat.org " + genus) : `https://www.paldat.org/search/${genus[0].toUpperCase()}`;
+  const pnote = binom ? "species page" : isFam ? "pages for this family (search)" : `genera under ${genus[0].toUpperCase()}: find ${genus} (number of species studied in brackets)`;
+  let box = document.getElementById("txPop"); if (!box){ box = document.createElement("div"); box.id = "txPop"; box.className = "txpop"; document.body.appendChild(box);
+    document.addEventListener("pointerdown", e => { if (!e.target.closest("#txPop, .ptx")) box.hidden = true; }); addEventListener("keydown", e => { if (e.key === "Escape") box.hidden = true; }); }
+  box.innerHTML = `<b><i>${esc(t)}</i></b><a href="${wiki}" target="_blank" rel="noopener">Wikipedia</a><a href="${paldat}" target="_blank" rel="noopener">PalDat: ${esc(pnote)}</a><a href="${sch(clean + " pollen")}" target="_blank" rel="noopener">Google Scholar: ${esc(clean)} pollen</a>`;
+  const r = el.getBoundingClientRect(); box.hidden = false; box.style.left = Math.min(innerWidth - 300, r.left + scrollX) + "px"; box.style.top = (r.bottom + scrollY + 6) + "px"; box.querySelector("a").focus();
+}
+/* ---------- case study: Vogel et al. 2024, Lake Ojibway paleo-islands ---------- */
+let VT = "Picea spp.";
+const VSHORT = { "Populus spp.": "Populus", "Betula papyrifera": "paper birch", "Picea spp.": "spruce", "Pinus banksiana": "jack pine", "Larix laricina": "tamarack", "Abies balsamea": "balsam fir" };
+function vcase(){ const V = D.vogel, sec = document.getElementById("vcase"); if (!V) return; sec.hidden = false;
+  document.getElementById("vcRef").href = "https://doi.org/10.1016/j.qsa.2024.100164";
+  const tx = document.getElementById("vcTax"); tx.innerHTML = V.rates.map(r => `<button type="button" data-t="${esc(r.taxon)}" aria-pressed="${r.taxon === VT}"><i>${esc(r.taxon)}</i></button>`).join("");
+  tx.onclick = e => { const b = e.target.closest("button"); if (b){ VT = b.dataset.t; vcase(); } };
+  const A = V.arrivals.filter(a => a.taxon === VT), S = V.sites, at = s => (A.find(a => a.site === s.site) || {}).arrival_cal_BP;
+  /* map: sites coloured by arrival (dark = early), paleo-islands as triangles */
+  const la0 = 46.9, la1 = 49.75, lo0 = -81.7, lo1 = -78.3, MW = 420, MH = 470, P = (la, lo) => [(lo - lo0) / (lo1 - lo0) * MW, (la1 - la) / (la1 - la0) * MH], sx = MW / (lo1 - lo0), sy = MH / (la1 - la0);
+  const ages = A.map(a => a.arrival_cal_BP).filter(v => v != null), amin = Math.min(...ages), amax = Math.max(...ages);
+  const col = v => v == null ? css("--muted") : `color-mix(in oklab, ${css("--tree")} ${Math.round(35 + 65 * (v - amin) / Math.max(1, amax - amin))}%, ${css("--band")})`;
+  let g = `<rect width="${MW}" height="${MH}" fill="${css("--band")}" rx="8"/><g transform="translate(${-(lo0 + 180) * sx},${-(90 - la1) * sy}) scale(${sx},${sy})"><path d="${D.land}" fill="${css("--panel")}" stroke="${css("--muted")}" stroke-width="${.8 / sx}"/></g>`;
+  const drained = P(48.0, 0)[1];
+  g += `<line x1="0" x2="${MW}" y1="${drained}" y2="${drained}" stroke="${css("--lake")}" stroke-dasharray="4 4" opacity=".7"/><text x="6" y="${drained - 5}" style="font-size:10px;fill:${css("--lake")}">roughly: north of here lay Lake Ojibway until ~8,200 yr BP</text>`;
+  /* scenario B links: each northern lowland site to the closest studied island */
+  const isl = S.filter(s => s.type === "paleo-island"), kmd = (a, b) => kmD(a.lat, a.lon, b.lat, b.lon);
+  S.filter(s => s.type === "lowland" && s.site !== 8).forEach(s => { const i = isl.reduce((b, x) => kmd(s, x) < kmd(s, b) ? x : b, isl[0]), [x1, y1] = P(i.lat, i.lon), [x2, y2] = P(s.lat, s.lon);
+    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css("--accent")}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"><title>Scenario B: ${esc(i.name)} to ${esc(s.name)}, ${Math.round(kmd(s, i))} km</title></line>`; });
+  S.forEach(s => { const [x, y] = P(s.lat, s.lon), v = at(s), isI = s.type === "paleo-island", r = 7;
+    g += isI ? `<path d="M${x},${y - r - 1}L${x + r},${y + r - 2}L${x - r},${y + r - 2}Z" fill="${col(v)}" stroke="${css("--ink")}" stroke-width="1"/>` : `<circle cx="${x}" cy="${y}" r="${r - 1}" fill="${col(v)}" stroke="${css("--ink")}" stroke-width="${s.type === "southern" ? 1 : 1}" ${s.type === "southern" ? 'stroke-dasharray="2 1.5"' : ""}/>`;
+    const left = s.site === 10 || s.site === 7; g += `<text x="${left ? x - 10 : x + 10}" y="${y + 4}" text-anchor="${left ? "end" : "start"}" style="font-size:10.5px"><title>${esc(s.name)} (${esc(s.type)}), ${esc(s.source)}</title>${v != null ? v.toLocaleString() : "–"}</text><text x="${x}" y="${y + 18}" text-anchor="middle" style="font-size:9px;fill:${css("--muted")}">${s.site}</text>`; });
+  g += `<g transform="translate(10,${MH - 64})" style="font-size:10px"><path d="M6,0L13,12L-1,12Z" fill="${css("--panel")}" stroke="${css("--ink")}"/><text x="20" y="10">paleo-island</text><circle cx="6" cy="26" r="6" fill="${css("--panel")}" stroke="${css("--ink")}"/><text x="20" y="30">lowland (under the lake)</text><circle cx="6" cy="46" r="6" fill="${css("--panel")}" stroke="${css("--ink")}" stroke-dasharray="2 1.5"/><text x="20" y="50">south of the lake</text></g>
+    <text x="${MW - 8}" y="16" text-anchor="end" style="font-size:11px;font-weight:600"><tspan font-style="italic">${esc(VT)}</tspan>: arrival, yr BP (stronger colour = earlier)</text>`;
+  document.getElementById("vcMap").innerHTML = `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map of the 15 sites with arrival dates of ${esc(VT)}">${g}</svg>`;
+  /* rates: log scale, three scenarios against modern dispersal capacity and the naive one-step-per-generation walk */
+  const W = 560, lh = 30, H = V.rates.length * lh + 56, lo = Math.log10(1), hi = Math.log10(600), xs = v => 150 + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - 170);
+  const walk = { "Picea spp.": ["Picea glauca", "Picea mariana"], "Pinus banksiana": ["Pinus banksiana"], "Betula papyrifera": ["Betula papyrifera"] };
+  let h = [1, 3, 10, 30, 100, 300].map(t => `<line x1="${xs(t)}" x2="${xs(t)}" y1="20" y2="${H - 26}" stroke="${css("--rule")}"/><text x="${xs(t)}" y="${H - 10}" text-anchor="middle" style="font-size:10px;fill:${css("--muted")}">${t}</text>`).join("") + `<text x="${W - 6}" y="${H - 22}" text-anchor="end" style="font-size:10px;fill:${css("--muted")}">metres per year (log scale)</text>`;
+  const SC = [["A", "scenario_A", "--s1", "front from the south shore"], ["B", "scenario_B", "--s4", "the four studied islands"], ["C", "scenario_C", "--s2", "the closest island"]];
+  h += SC.map(([k, , c, l], i) => `<g transform="translate(${[150, 305, 445][i]},8)"><circle cx="5" cy="0" r="5" fill="${css(c)}"/><text x="13" y="4" style="font-size:10.5px">${k}: ${l}</text></g>`).join("");
+  V.rates.forEach((r, i) => { const y = 34 + i * lh, on = r.taxon === VT;
+    h += `<rect x="0" y="${y - 12}" width="${W}" height="${lh - 4}" rx="4" fill="${on ? css("--band") : "transparent"}"/><text x="140" y="${y + 4}" text-anchor="end" style="font-size:11.5px;font-style:italic;font-weight:${on ? 700 : 400}">${esc(r.taxon)}</text>`;
+    h += `<rect x="${xs(r.modern_lo)}" y="${y - 6}" width="${Math.max(4, xs(r.modern_hi) - xs(r.modern_lo))}" height="12" rx="3" fill="${css("--tree")}" opacity=".55"><title>Mean modern dispersal capacity ${r.modern_lo === r.modern_hi ? r.modern_lo : r.modern_lo + "–" + r.modern_hi} m/yr (${esc(r.modern_ref)})</title></rect>`;
+    (walk[r.taxon] || []).forEach(sp => { const s = (D.silvics || []).find(x => x.species === sp); if (s){ const v = s.wind_norm_m / s.mat_norm_yr; h += `<line x1="${xs(v)}" x2="${xs(v)}" y1="${y - 8}" y2="${y + 8}" stroke="${css("--ink")}" stroke-width="2"><title>${esc(s.common)}: one typical seed throw (${s.wind_norm_m} m) per generation (${s.mat_norm_yr} yr) = ${v.toFixed(1)} m/yr, the walk in the thought experiment above</title></line>`; } });
+    SC.forEach(([k, f, c]) => h += `<circle cx="${xs(r[f])}" cy="${y}" r="5.5" fill="${css(c)}" stroke="${css("--panel")}" stroke-width="1.5"><title>Scenario ${k}: ${r[f]} m/yr</title></circle>`); });
+  h += `<g transform="translate(150,${H - 40})" style="font-size:10px"><rect width="18" height="9" rx="2" fill="${css("--tree")}" opacity=".55"/><text x="24" y="8">modern dispersal capacity (from the paper)</text><line x1="250" x2="250" y1="-1" y2="10" stroke="${css("--ink")}" stroke-width="2"/><text x="256" y="8">one seed throw per generation</text></g>`;
+  document.getElementById("vcRates").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Migration rates under the three scenarios against modern dispersal capacity">${h}</svg>`;
+  /* time strip: when the taxon arrived at each kind of site, against the drainage */
+  const T0 = 11800, T1 = 5600, TW = 560, TH = 110, xt = v => 20 + (T0 - v) / (T0 - T1) * (TW - 40), rowY = { "southern": 30, "lowland (south)": 52, "paleo-island": 52, "lowland": 74 };
+  let t = `<rect x="${xt(10570)}" y="14" width="${xt(8200) - xt(10570)}" height="70" fill="${css("--lake")}" opacity=".18"/><text x="${xt(10570) + 4}" y="12" style="font-size:10px;fill:${css("--lake")}">Lake Ojibway, 10,570–8,200 yr BP</text><line x1="${xt(8200)}" x2="${xt(8200)}" y1="14" y2="86" stroke="${css("--lake")}" stroke-width="1.5"/>`;
+  [["southern", "south of the lake"], ["paleo-island", "islands (and Chasseur)"], ["lowland", "drained lowlands"]].forEach(([k, l]) => t += `<text x="${TW - 18}" y="${rowY[k] + 4}" text-anchor="end" style="font-size:10px;fill:${css("--muted")}">${l}</text>`);
+  S.forEach(s => { const v = at(s); if (v == null) return; const y = rowY[s.type], x = xt(v);
+    t += s.type === "paleo-island" ? `<path d="M${x},${y - 6}L${x + 5},${y + 4}L${x - 5},${y + 4}Z" fill="${css("--tree")}"><title>${esc(s.name)}: ${v} yr BP</title></path>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="${css("--tree")}" opacity="${s.type === "lowland (south)" ? .55 : 1}"><title>${esc(s.name)}: ${v} yr BP</title></circle>`; });
+  for (let v = 11000; v >= 6000; v -= 1000) t += `<text x="${xt(v)}" y="${TH - 6}" text-anchor="middle" style="font-size:10px;fill:${css("--muted")}">${(v / 1000)} ka</text>`;
+  document.getElementById("vcTime").innerHTML = `<svg viewBox="0 0 ${TW} ${TH}" role="img" aria-label="Arrival times by kind of site against the lake's drainage">${t}</svg>`;
+  const ck = (V.check || []).find(c => c.taxon === VT);
+  document.getElementById("vcNote").innerHTML = `Only route C gives rates inside today's dispersal capacity for every taxon, which is the paper's case that islands were stepping stones. The thin ticks show how slow the bare one-step-per-generation walk above is: the modern capacities the paper quotes (Boisvert-Marsh et al. 2022) already fold in long-distance dispersal. Data: sites from Table 1, arrival dates read off Fig. 3, rates from Table 2 of <a href="${sch("Vogel 2024 Postglacial vegetation migration facilitated by outposts on proglacial lake islands")}" target="_blank" rel="noopener">Vogel et al. 2024</a> (CC BY-NC-ND), transcribed in R and <b>to be hand-checked</b>. ${ck ? `Check: route B rebuilt from the transcribed dates gives ${ck.rebuilt_B} m/yr for <i>${esc(VT)}</i> against the paper's ${ck.scenario_B}${Math.abs(ck.rebuilt_B - ck.scenario_B) > 25 ? " (a real mismatch: the paper may have used other source islands for this taxon)" : ""}.` : ""} The lake outline is not drawn; the dashed line only marks roughly where its southern shore lay.`;
+}
+/* ---------- thought experiment: walking trees ---------- */
+const TX = { sp: 0, core: null, G: 30, W: 0, Dm: 100, P: 0, Lm: 0, pre: "norm" };
+const kmD = (a, b, c, d) => 6371 * 2 * Math.asin(Math.sqrt(Math.sin((c - a) * Math.PI / 360) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin((d - b) * Math.PI / 360) ** 2));
+const lg = v => Math.round(Math.exp(v / 1000 * Math.log(40000)));   /* slider 0-1000 -> 1 m .. 40 km, log scale */
+const ilg = m => Math.round(Math.log(Math.max(1, m)) / Math.log(40000) * 1000);
+const fm = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + " km" : m + " m";
+const fy = y => !isFinite(y) ? "never" : y >= 1e6 ? (y / 1e6).toFixed(1) + " million years" : Math.round(y).toLocaleString() + " years";
+function txYears(Dkm, d, G, W, p, L){ const g = G + W; if (d <= 0 && !(p > 0 && L > 0)) return Infinity; if (!p) return Math.ceil(Dkm * 1000 / d) * g; return Dkm * 1000 / ((1 - p) * d + p * L) * g; }
+function txPresets(s){ return [
+  ["norm", "Norm", s.mat_norm_yr, 0, s.wind_norm_m, 0, 0],
+  ["slow", "Slow (late cones)", s.mat_max_yr, 0, s.wind_norm_m, 0, 0],
+  ["fast", "Fastest wind, earliest cones", s.mat_min_yr, 0, s.wind_max_m, 0, 0],
+  ["cn", "Courier, typical", s.mat_norm_yr, 0, Math.max(s.wind_norm_m, s.courier_norm_m), 0, 0],
+  ["cx", "Courier, farthest", s.mat_min_yr, 0, Math.max(s.wind_max_m, s.courier_max_m), 0, 0],
+  ["jump", "Rare jumps (1 in 100)", s.mat_norm_yr, 0, s.wind_norm_m, .01, Math.max(s.wind_max_m, s.courier_max_m)],
+  ...(s.species === "Picea glauca" ? [["kluane", "Kluane squirrel", s.mat_norm_yr, 4, 323, 0, 0]] : [])]; }
+function txSetup(){ const sel = document.getElementById("txSp");
+  sel.innerHTML = D.silvics.map((s, i) => `<option value="${i}">${esc(s.common)} (${esc(s.species)}) · ${esc(s.region)}</option>`).join("");
+  sel.onchange = () => { TX.sp = +sel.value; txCores(); txPreset("norm"); }; TX.sp = 0; txCores(); txPreset("norm");
+  ["G", "W", "D", "P", "L"].forEach(k => document.getElementById("tx" + k).oninput = e => { const v = +e.target.value; if (k === "G") TX.G = v; if (k === "W") TX.W = v; if (k === "D") TX.Dm = lg(v); if (k === "P") TX.P = v / 100; if (k === "L") TX.Lm = lg(v); TX.pre = null; txDraw(); }); }
+function txCores(){ const s = D.silvics[TX.sp], cs = D.mcores.filter(c => c.region === s.region).sort((a, b) => kmD(s.refugium_lat, s.refugium_lon, a.lat, a.lon) - kmD(s.refugium_lat, s.refugium_lon, b.lat, b.lon));
+  const el = document.getElementById("txCore"), prev = TX.core && cs.find(c => c.core === TX.core.core);
+  el.innerHTML = cs.map((c, i) => `<option value="${i}">${esc(c.core)} · ${Math.round(kmD(s.refugium_lat, s.refugium_lon, c.lat, c.lon)).toLocaleString()} km</option>`).join("");
+  TX.core = prev || cs[0]; el.value = cs.indexOf(TX.core); el.onchange = () => { TX.core = cs[+el.value]; txDraw(); }; }
+function txPreset(k){ const s = D.silvics[TX.sp], ps = txPresets(s), p = ps.find(x => x[0] === k) || ps[0];
+  [, , TX.G, TX.W, TX.Dm, TX.P, TX.Lm] = p; TX.pre = p[0]; txDraw(); }
+function txDraw(){ const s = D.silvics[TX.sp], c = TX.core; if (!s || !c) return;
+  const Dkm = kmD(s.refugium_lat, s.refugium_lon, c.lat, c.lon), Y = txYears(Dkm, TX.Dm, TX.G, TX.W, TX.P, TX.Lm);
+  const pre = document.getElementById("txPre"); pre.innerHTML = txPresets(s).map(p => `<button type="button" data-p="${p[0]}" aria-pressed="${TX.pre === p[0]}">${p[1]}</button>`).join("");
+  pre.onclick = e => { const b = e.target.closest("button"); if (b) txPreset(b.dataset.p); };
+  const set = (k, v, t) => { document.getElementById("tx" + k).value = v; document.getElementById("tx" + k + "v").textContent = t; };
+  set("G", TX.G, TX.G + " yr"); set("W", TX.W, TX.W ? "+" + TX.W + " yr" : "none"); set("D", ilg(TX.Dm), fm(TX.Dm)); set("P", TX.P * 100, (TX.P * 100).toFixed(1) + "%"); set("L", ilg(TX.Lm), TX.Lm ? fm(TX.Lm) : "none");
+  const gens = TX.P ? Dkm * 1000 / ((1 - TX.P) * TX.Dm + TX.P * TX.Lm) : Math.ceil(Dkm * 1000 / TX.Dm), rate = Dkm * 1000 / Y;
+  document.getElementById("txOut").innerHTML = `<div class="big">${fy(Y)}</div><p>for ${esc(s.common)} to walk ${Math.round(Dkm).toLocaleString()} km from its assumed refuge (${esc(s.refugium_note)}) to <b>${esc(c.core)}</b>: ${isFinite(gens) ? Math.round(gens).toLocaleString() : "∞"} generations of ${TX.G + TX.W} years, about ${rate >= 1 ? rate.toFixed(0) : rate.toFixed(2)} m a year.</p>
+    <p class="src">For scale: the last deglaciation began about 19,000 years ago, and the Holocene is 11,700 years long. Pollen records show many trees covering distances like this within a few thousand years, the mismatch known as Reid's paradox.</p>`;
+  const rows = txPresets(s).map(p => [p[1], txYears(Dkm, p[4], p[2], p[3], p[5], p[6])]).concat([["Your settings", Y]]);
+  const Wd = 620, lh = 20, H2 = rows.length * lh + 40, lo = 2, hi = 8, xs = y => 170 + (Math.log10(Math.min(Math.max(y, 100), 1e8)) - lo) / (hi - lo) * (Wd - 190);
+  let g = [1e3, 1e4, 1e5, 1e6, 1e7].map(t => `<line x1="${xs(t)}" x2="${xs(t)}" y1="8" y2="${H2 - 22}" stroke="${css("--rule")}"/><text class="ax" x="${xs(t)}" y="${H2 - 8}" text-anchor="middle">${t >= 1e6 ? t / 1e6 + " Myr" : (t / 1000) + " kyr"}</text>`).join("");
+  [[11700, "Holocene"], [19000, "since deglaciation began"]].forEach(([t, l], j) => g += `<line x1="${xs(t)}" x2="${xs(t)}" y1="4" y2="${H2 - 22}" stroke="${css("--accent")}" stroke-dasharray="3 3"/><text x="${xs(t) + 3}" y="${12 + j * 11}" style="font-size:10px;fill:${css("--accent")}">${l}</text>`);
+  rows.forEach(([l, y], i) => { const yy = 22 + i * lh; g += `<text x="164" y="${yy + 9}" text-anchor="end" style="font-size:11px">${esc(l)}</text><rect x="170" y="${yy}" width="${Math.max(1, xs(y) - 170)}" height="11" rx="2" fill="${css(i === rows.length - 1 ? "--ink" : y <= 19000 ? "--s2" : "--peat")}"/><text x="${Math.min(Wd - 4, xs(y) + 4)}" y="${yy + 9}" style="font-size:10px" text-anchor="${xs(y) > Wd - 90 ? "end" : "start"}">${fy(y)}</text>`; });
+  document.getElementById("txBars").innerHTML = `<svg viewBox="0 0 ${Wd} ${H2}" role="img" aria-label="Years needed under each scenario, log scale">${g}</svg>`;
+  const lat0 = Math.min(s.refugium_lat, c.lat) - 6, lat1 = Math.max(s.refugium_lat, c.lat) + 6, lon0 = Math.min(s.refugium_lon, c.lon) - 10, lon1 = Math.max(s.refugium_lon, c.lon) + 10;
+  const MW = 620, MH = Math.max(160, Math.min(300, MW * (lat1 - lat0) / (lon1 - lon0))), P = (la, lo2) => [(lo2 - lon0) / (lon1 - lon0) * MW, (lat1 - la) / (lat1 - lat0) * MH];
+  const sx = MW / (lon1 - lon0), sy = MH / (lat1 - lat0), [ax, ay] = P(s.refugium_lat, s.refugium_lon), [bx, by] = P(c.lat, c.lon);
+  document.getElementById("txMap").innerHTML = `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Straight-line walk from refuge to core"><rect width="${MW}" height="${MH}" fill="${css("--band")}" rx="8"/><g transform="translate(${-(lon0 + 180) * sx},${-(90 - lat1) * sy}) scale(${sx},${sy})"><path d="${D.land}" fill="${css("--panel")}" stroke="${css("--rule")}" stroke-width="${.6 / sx}"/></g>
+    <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${css("--accent")}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ax}" cy="${ay}" r="6" fill="${css("--s2")}"/><text x="${ax > MW - 130 ? ax - 8 : ax + 8}" y="${ay + 4}" text-anchor="${ax > MW - 130 ? "end" : "start"}" style="font-size:11px">refuge (assumed)</text><circle cx="${bx}" cy="${by}" r="6" fill="${css("--peat")}"/><text x="${bx > MW - 180 ? bx - 8 : bx + 8}" y="${by + 4}" text-anchor="${bx > MW - 180 ? "end" : "start"}" style="font-size:11px">${esc(c.core)}</text></svg>`;
+  document.getElementById("txSrc").innerHTML = `Parameters for ${esc(s.common)}: ${esc(s.source_maturity_dispersal)}. <b>${esc(s.status)}</b>: every value and refuge here is a placeholder to check against the silvics literature. Read: ${[["Clark et al. 1998, Reid's paradox", "Clark 1998 Reid's paradox of rapid plant migration"], ["Skellam 1951", "Skellam 1951 random dispersal in theoretical populations"], ["Darley-Hill & Johnson 1981, blue jays", "Darley-Hill Johnson 1981 acorn dispersal by the blue jay"], ["Larsen & Boutin 1994, red squirrels", "Larsen Boutin 1994 movements survival settlement red squirrel offspring"], ["Lorenz et al. 2011, nutcrackers", "Lorenz 2011 cache-site selection Clark's nutcracker"], ["Burns & Honkala 1990, Silvics of North America", "Burns Honkala 1990 Silvics of North America"]].map(([t, q]) => `<a href="${sch(q)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}. The Kluane squirrel preset nods to the Kluane Red Squirrel Project: young squirrels settle within a territory or two of home (farthest 323 m in Larsen &amp; Boutin's study), and white spruce seeds heavily only in mast years.`; }
+function discussion(){
+  const S = (t, q) => `<a href="${sch(q || t)}" target="_blank" rel="noopener">${t}</a>`;
+  document.getElementById("disc").innerHTML = `
+  <h2>Reading the panels together</h2>
+  <h3>The three orbital cycles</h3>
+  <p><b>Eccentricity</b>, how oval Earth's orbit is, swings on roughly 100,000- and 405,000-year beats. On its own it barely changes the yearly total of sunlight; its power is that it sets how much the other cycles matter. <b>Obliquity</b>, the tilt of Earth's axis, rocks between about 22.1° and 24.5° every 41,000 years. More tilt means stronger seasons, and more summer sun at high latitudes in both hemispheres at once. <b>Precession</b> moves the seasons around the orbit every 19,000–23,000 years, deciding whether northern summer falls near the Sun or far from it. Because the near–far contrast only exists when the orbit is oval, precession is drawn here as e·sin ϖ: its swings are large when eccentricity is high and almost vanish when the orbit is nearly round (look near 400 ka).</p>
+  <p>The insolation row combines all three for one place and day, 65°N on 21 June, the classic Milankovitch target: ice sheets grow when northern summers are too weak to melt the previous winter's snow. Its spikes are precession; their envelope is eccentricity; obliquity adds a slower swell. Orbit values are from the Laskar et al. (2004) solution, computed in R with palinsol.</p>
+  <h3>Ice, temperature and the sea</h3>
+  <p>The benthic δ¹⁸O stack (Lisiecki &amp; Raymo 2005, 57 records averaged) mixes two signals: how much light-oxygen water is locked in ice sheets, and how cold the deep ocean is. Both move together, so up on this panel means less ice and warmer bottom water. The record's rhythm changes across the Mid-Pleistocene Transition: before about 1.2 Ma the cycles follow obliquity's 41,000-year beat with modest amplitude; after about 0.8 Ma they lengthen to roughly 100,000 years and deepen, with slow build-ups and abrupt terminations. Switch to the 0–1.5 Ma span to see it.</p>
+  <p><b>Glacioeustasy</b> is the sea-level side of the same ice. At the last glacial maximum the stack sits about 120 m below today; most interglacials reach within a few metres of present, and the last one, MIS 5e, rose above it. Lowstands drain continental shelves, move coasts tens to hundreds of kilometres seaward, cut river valleys and drop water tables inland. That is the link van der Kaars &amp; Dam (1997) drew for Java: swamp forest gave way to open grass and sedge swamp in the last glacial, perhaps as a consequence of lower sea levels. Coastal and lowland peats are made or drowned by these swings; upland peats like Tenaghi Philippon answer more to rain and temperature.</p>
+  <h3>What the land records show</h3>
+  <p>At Tenaghi Philippon tree pollen rises in nearly every warm stage and collapses in the cold ones, but not by the same amount each time. Tzedakis, Hooghiemstra &amp; Pälike (2006) found the obliquity and eccentricity–precession signals persisting through the record, and a shift in what interglacial forests were made of after MIS 16, toward forests of reduced diversity and a modern look, rather than a change in how much they expanded. Lake Ohrid, 300 km west, follows the same beat with its own amplitudes. The three ACER records cover only the last glacial but at high resolution; their quick forest swings are the millennial-scale Dansgaard–Oeschger events, which no orbital cycle explains.</p>
+  <p class="src">Why the Tenaghi Philippon curve stops at 500 ka: the sequence spans about 1.35 million years, but the full record comes from cores drilled in the 1960s, analysed at millennial resolution and dated back to 1.35 Ma by <a href="https://scholar.google.com/scholar?q=Tzedakis+Hooghiemstra+Palike+2006+The+last+1.35+million+years+at+Tenaghi+Philippon" target="_blank" rel="noopener">Tzedakis, Hooghiemstra &amp; Pälike (2006)</a>; those data are not in PANGAEA or NOAA's paleoclimate archive. The curve here is from the new cores drilled in 2005 and 2009 (<a href="https://scholar.google.com/scholar?q=Pross+2015+The+1.35-Ma-long+terrestrial+climate+archive+of+Tenaghi+Philippon" target="_blank" rel="noopener">Pross et al. 2015</a>), whose released pollen data cover the last 500,000 years (<a href="https://doi.org/10.1594/PANGAEA.943593" target="_blank" rel="noopener">Koutsodendris et al. 2023</a>). It will be extended if older data are released.</p>
+  <h3>Why line them up this way</h3>
+  <p>Most long land records are dated by tuning them to the ice or orbital curves above, so similarity is partly built in. A fair comparison asks where each age model comes from: radiocarbon and tephra in the youngest part, then correlation to marine isotope stages or to insolation. The transitions to score in each record (forest to open, swamp forest to sedge swamp, temperate to steppe) are best compared stage by stage first, and only then in years.</p>
+  <p class="src">Sources and data: ${S("Lisiecki & Raymo 2005, LR04 stack", "Lisiecki Raymo 2005 Pliocene-Pleistocene stack of 57 globally distributed benthic d18O records")}; ${S("Spratt & Lisiecki 2016, sea-level stack", "Spratt Lisiecki 2016 A Late Pleistocene sea level stack")}; ${S("Laskar et al. 2004, orbital solution", "Laskar 2004 A long-term numerical solution for the insolation quantities of the Earth")}; ${S("Crucifix, palinsol R package", "palinsol R package insolation Crucifix")}; ${S("Koutsodendris et al. 2023, Tenaghi Philippon pollen", "Koutsodendris 2023 Tenaghi Philippon 500 kyr pollen")}; ${S("Tzedakis, Hooghiemstra & Pälike 2006", "Tzedakis Hooghiemstra Palike 2006 The last 1.35 million years at Tenaghi Philippon")}; ${S("Sadori et al. 2016, Lake Ohrid pollen", "Sadori 2016 Pollen-based paleoenvironmental and paleoclimatic change at Lake Ohrid during the last 500 ka")}; ${S("Sánchez Goñi et al. 2017, ACER database", "Sanchez Goni 2017 ACER pollen and charcoal database")}; ${S("van der Kaars & Dam 1997", "van der Kaars Dam 1997 Vegetation and climate change in West-Java Indonesia during the last 135,000 years")}; ${S("Hooghiemstra et al. 2022, long continental records", "Hooghiemstra 2022 60 years of scientific deep drilling in Colombia")}. Map: Natural Earth 1:110m land; site coordinates from general knowledge, cross-checked against Neotoma and OpenStreetMap (R/04_geocode.R) <span class="chk">check</span>. Periods of the orbital cycles and the Mid-Pleistocene Transition dates are from general knowledge <span class="chk">check</span>; the data panels come straight from the cited files, tidied in R (R/03_viewer_data.R).</p>`;
+}
+fetch("viewer.json").then(r => r.json()).then(j => { D = j; D.scomp = D.scomp || {};
+  const many = {}; (D.succession || []).forEach(s => many[s.record] = (many[s.record] || 0) + 1);
+  D.all = D.candidates.map(c => ({ ...c, id: c.site_key || "L" + c.record, set: "long" })).concat((D.succession || []).map((s, i) => ({
+    id: s.datasetid ? "S" + s.datasetid : "P" + i, set: "succ", record: s.record + (many[s.record] > 1 && s.datasetid ? " · " + s.datasetid : ""),
+    archive: s.archive, location: s.setting || s.neotoma_site || "", lat: s.lat, lon: s.lon, span_ka: s.oldest_yr_BP != null ? s.oldest_yr_BP / 1000 : 0,
+    young_ka: s.youngest_yr_BP != null ? s.youngest_yr_BP / 1000 : NOW, best_from: s.best500_from_yr_BP != null ? s.best500_from_yr_BP / 1000 : null,
+    best_n: s.best500_n, best_sp: s.best500_median_spacing_yr, fine: s.succession_scale === true, scholar: s.scholar, neotoma_url: s.neotoma_url,
+    status: s.datasetid ? `Neotoma dataset ${s.datasetid} (${s.database}), ${s.n_samples} samples` + (s.found_by !== "curated" ? "; found as a Neotoma 'Hollow' site" : "") : (s.status_note || "paper only"),
+    coast_km: s.coast_km, zone: s.zone, coord_checked: s.checked })));
+  document.getElementById("rng").onsubmit = e => { e.preventDefault(); const a = parseT(document.getElementById("rFrom").value || "0"), b = parseT(document.getElementById("rTo").value);
+    if (a == null || b == null || b === a) return; X0 = Math.max(NOW, Math.min(a, b)); X1 = Math.min(1500, Math.max(a, b)); spans(); draw(); };
+  sets(); spans(); depthUI(); order(); draw(); discussion(); if (D.vogel) vcase(); if (D.silvics && D.silvics.length) txSetup(); else document.getElementById("tx").hidden = true; addEventListener("resize", draw);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { draw(); if (D.silvics) txDraw(); if (D.vogel) vcase(); }); });
+</script>
+<script src="explain.js"></script>
+<style>sup.ss,sub.ss{font-size:.72em;line-height:0;font-feature-settings:normal}</style>
+<script>
+/* Unicode super- and subscript digits (as in δ¹⁸O, CO₂) come from mismatched glyphs in most fonts, so they sit at uneven heights.
+   Replace each run with real markup: <sup>/<sub> in HTML, a shifted, smaller <tspan> in SVG. Tooltips (<title>) keep plain text. */
+(function(){
+  const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉", RE = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|[₀₁₂₃₄₅₆₇₈₉]+/g, ANY = /[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/;
+  const plain = t => t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => SUP.indexOf(c)).replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c => SUB.indexOf(c)).replace("⁺", "+").replace("⁻", "−");
+  const SKIP = new Set(["TITLE", "SCRIPT", "STYLE", "OPTION", "TEXTAREA", "INPUT", "SUP", "SUB"]);
+  function fix(node){
+    const p = node.parentNode; if (!p || SKIP.has(p.nodeName.toUpperCase()) || p.closest?.("title")) return;
+    if (p.nodeName.toLowerCase() === "tspan" && p.dataset && p.dataset.ss) return;
+    const t = node.nodeValue, svg = p.namespaceURI === "http://www.w3.org/2000/svg", frag = document.createDocumentFragment(); let last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(t))){
+      if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+      const up = SUP.includes(m[0][0]) || /[⁺⁻]/.test(m[0][0]), txt = plain(m[0]);
+      let el;
+      if (svg){ const NS = "http://www.w3.org/2000/svg", sh = up ? .62 : -.3;   /* SVG ignores baseline-shift in Chrome: shift with dy, then shift back */
+        el = document.createElementNS(NS, "tspan"); el.setAttribute("dy", (-sh) + "em"); el.setAttribute("font-size", "72%"); el.dataset.ss = "1"; el.textContent = txt; frag.appendChild(el);
+        const back = document.createElementNS(NS, "tspan"); back.setAttribute("dy", (sh * .72) + "em"); back.dataset.ss = "1"; back.textContent = "\u200b"; frag.appendChild(back); }
+      else { el = document.createElement(up ? "sup" : "sub"); el.className = "ss"; el.textContent = txt; frag.appendChild(el); }
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    p.replaceChild(frag, node);
+  }
+  function scan(root){ const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => ANY.test(n.nodeValue) ? 1 : 3 }), list = []; let n; while ((n = w.nextNode())) list.push(n); list.forEach(fix); }
+  let queued = false; const run = () => { queued = false; scan(document.body); };
+  new MutationObserver(() => { if (!queued){ queued = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  run();
+})();
+</script>
+</body>
+</html>
