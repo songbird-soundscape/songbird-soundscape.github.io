@@ -86,13 +86,6 @@ h1{font-family:var(--display);font-weight:650;font-size:clamp(28px,4vw,44px);lin
 <div class="txo"><div id="txOut"></div><div id="txMap"></div><div id="txBars"></div></div>
 </div>
 <p class="src" id="txSrc"></p>
-<div class="vcase" id="vcase" hidden>
-<h3>Case study: islands in a vanished lake</h3>
-<p class="lede">Proglacial Lake Ojibway covered the Abitibi lowlands of Québec and Ontario until it drained into James Bay about 8,200 years ago. Within a few centuries the drained lowlands were already boreal forest, faster than walking trees could manage. <a id="vcRef" target="_blank" rel="noopener">Vogel et al. (2024)</a> dated when six tree taxa arrived at 15 small lakes and bogs, and tested three routes: (A) a front walking north from the lake's southern shore, (B) seed spreading from the four islands they studied, which were forested centuries before the lake drained, and (C) seed spreading from the closest island of all. Pick a taxon.</p>
-<div class="txpre" id="vcTax"></div>
-<div class="vgrid"><div id="vcMap"></div><div><div id="vcRates"></div><div id="vcTime"></div></div></div>
-<p class="src" id="vcNote"></p>
-</div>
 </section>
 <div class="disc" id="disc"></div>
 
@@ -348,55 +341,6 @@ function taxonLinks(t, el){
   box.innerHTML = `<b><i>${esc(t)}</i></b><a href="${wiki}" target="_blank" rel="noopener">Wikipedia</a><a href="${paldat}" target="_blank" rel="noopener">PalDat: ${esc(pnote)}</a><a href="${sch(clean + " pollen")}" target="_blank" rel="noopener">Google Scholar: ${esc(clean)} pollen</a>`;
   const r = el.getBoundingClientRect(); box.hidden = false; box.style.left = Math.min(innerWidth - 300, r.left + scrollX) + "px"; box.style.top = (r.bottom + scrollY + 6) + "px"; box.querySelector("a").focus();
 }
-/* ---------- case study: Vogel et al. 2024, Lake Ojibway paleo-islands ---------- */
-let VT = "Picea spp.";
-const VSHORT = { "Populus spp.": "Populus", "Betula papyrifera": "paper birch", "Picea spp.": "spruce", "Pinus banksiana": "jack pine", "Larix laricina": "tamarack", "Abies balsamea": "balsam fir" };
-function vcase(){ const V = D.vogel, sec = document.getElementById("vcase"); if (!V) return; sec.hidden = false;
-  document.getElementById("vcRef").href = "https://doi.org/10.1016/j.qsa.2024.100164";
-  const tx = document.getElementById("vcTax"); tx.innerHTML = V.rates.map(r => `<button type="button" data-t="${esc(r.taxon)}" aria-pressed="${r.taxon === VT}"><i>${esc(r.taxon)}</i></button>`).join("");
-  tx.onclick = e => { const b = e.target.closest("button"); if (b){ VT = b.dataset.t; vcase(); } };
-  const A = V.arrivals.filter(a => a.taxon === VT), S = V.sites, at = s => (A.find(a => a.site === s.site) || {}).arrival_cal_BP;
-  /* map: sites coloured by arrival (dark = early), paleo-islands as triangles */
-  const la0 = 46.9, la1 = 49.75, lo0 = -81.7, lo1 = -78.3, MW = 420, MH = 470, P = (la, lo) => [(lo - lo0) / (lo1 - lo0) * MW, (la1 - la) / (la1 - la0) * MH], sx = MW / (lo1 - lo0), sy = MH / (la1 - la0);
-  const ages = A.map(a => a.arrival_cal_BP).filter(v => v != null), amin = Math.min(...ages), amax = Math.max(...ages);
-  const col = v => v == null ? css("--muted") : `color-mix(in oklab, ${css("--tree")} ${Math.round(35 + 65 * (v - amin) / Math.max(1, amax - amin))}%, ${css("--band")})`;
-  let g = `<rect width="${MW}" height="${MH}" fill="${css("--band")}" rx="8"/><g transform="translate(${-(lo0 + 180) * sx},${-(90 - la1) * sy}) scale(${sx},${sy})"><path d="${D.land}" fill="${css("--panel")}" stroke="${css("--muted")}" stroke-width="${.8 / sx}"/></g>`;
-  const drained = P(48.0, 0)[1];
-  g += `<line x1="0" x2="${MW}" y1="${drained}" y2="${drained}" stroke="${css("--lake")}" stroke-dasharray="4 4" opacity=".7"/><text x="6" y="${drained - 5}" style="font-size:10px;fill:${css("--lake")}">roughly: north of here lay Lake Ojibway until ~8,200 yr BP</text>`;
-  /* scenario B links: each northern lowland site to the closest studied island */
-  const isl = S.filter(s => s.type === "paleo-island"), kmd = (a, b) => kmD(a.lat, a.lon, b.lat, b.lon);
-  S.filter(s => s.type === "lowland" && s.site !== 8).forEach(s => { const i = isl.reduce((b, x) => kmd(s, x) < kmd(s, b) ? x : b, isl[0]), [x1, y1] = P(i.lat, i.lon), [x2, y2] = P(s.lat, s.lon);
-    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css("--accent")}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"><title>Scenario B: ${esc(i.name)} to ${esc(s.name)}, ${Math.round(kmd(s, i))} km</title></line>`; });
-  S.forEach(s => { const [x, y] = P(s.lat, s.lon), v = at(s), isI = s.type === "paleo-island", r = 7;
-    g += isI ? `<path d="M${x},${y - r - 1}L${x + r},${y + r - 2}L${x - r},${y + r - 2}Z" fill="${col(v)}" stroke="${css("--ink")}" stroke-width="1"/>` : `<circle cx="${x}" cy="${y}" r="${r - 1}" fill="${col(v)}" stroke="${css("--ink")}" stroke-width="${s.type === "southern" ? 1 : 1}" ${s.type === "southern" ? 'stroke-dasharray="2 1.5"' : ""}/>`;
-    const left = s.site === 10 || s.site === 7; g += `<text x="${left ? x - 10 : x + 10}" y="${y + 4}" text-anchor="${left ? "end" : "start"}" style="font-size:10.5px"><title>${esc(s.name)} (${esc(s.type)}), ${esc(s.source)}</title>${v != null ? v.toLocaleString() : "–"}</text><text x="${x}" y="${y + 18}" text-anchor="middle" style="font-size:9px;fill:${css("--muted")}">${s.site}</text>`; });
-  g += `<g transform="translate(10,${MH - 64})" style="font-size:10px"><path d="M6,0L13,12L-1,12Z" fill="${css("--panel")}" stroke="${css("--ink")}"/><text x="20" y="10">paleo-island</text><circle cx="6" cy="26" r="6" fill="${css("--panel")}" stroke="${css("--ink")}"/><text x="20" y="30">lowland (under the lake)</text><circle cx="6" cy="46" r="6" fill="${css("--panel")}" stroke="${css("--ink")}" stroke-dasharray="2 1.5"/><text x="20" y="50">south of the lake</text></g>
-    <text x="${MW - 8}" y="16" text-anchor="end" style="font-size:11px;font-weight:600"><tspan font-style="italic">${esc(VT)}</tspan>: arrival, yr BP (stronger colour = earlier)</text>`;
-  document.getElementById("vcMap").innerHTML = `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map of the 15 sites with arrival dates of ${esc(VT)}">${g}</svg>`;
-  /* rates: log scale, three scenarios against modern dispersal capacity and the naive one-step-per-generation walk */
-  const W = 560, lh = 30, H = V.rates.length * lh + 56, lo = Math.log10(1), hi = Math.log10(600), xs = v => 150 + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - 170);
-  const walk = { "Picea spp.": ["Picea glauca", "Picea mariana"], "Pinus banksiana": ["Pinus banksiana"], "Betula papyrifera": ["Betula papyrifera"] };
-  let h = [1, 3, 10, 30, 100, 300].map(t => `<line x1="${xs(t)}" x2="${xs(t)}" y1="20" y2="${H - 26}" stroke="${css("--rule")}"/><text x="${xs(t)}" y="${H - 10}" text-anchor="middle" style="font-size:10px;fill:${css("--muted")}">${t}</text>`).join("") + `<text x="${W - 6}" y="${H - 22}" text-anchor="end" style="font-size:10px;fill:${css("--muted")}">metres per year (log scale)</text>`;
-  const SC = [["A", "scenario_A", "--s1", "front from the south shore"], ["B", "scenario_B", "--s4", "the four studied islands"], ["C", "scenario_C", "--s2", "the closest island"]];
-  h += SC.map(([k, , c, l], i) => `<g transform="translate(${[150, 305, 445][i]},8)"><circle cx="5" cy="0" r="5" fill="${css(c)}"/><text x="13" y="4" style="font-size:10.5px">${k}: ${l}</text></g>`).join("");
-  V.rates.forEach((r, i) => { const y = 34 + i * lh, on = r.taxon === VT;
-    h += `<rect x="0" y="${y - 12}" width="${W}" height="${lh - 4}" rx="4" fill="${on ? css("--band") : "transparent"}"/><text x="140" y="${y + 4}" text-anchor="end" style="font-size:11.5px;font-style:italic;font-weight:${on ? 700 : 400}">${esc(r.taxon)}</text>`;
-    h += `<rect x="${xs(r.modern_lo)}" y="${y - 6}" width="${Math.max(4, xs(r.modern_hi) - xs(r.modern_lo))}" height="12" rx="3" fill="${css("--tree")}" opacity=".55"><title>Mean modern dispersal capacity ${r.modern_lo === r.modern_hi ? r.modern_lo : r.modern_lo + "–" + r.modern_hi} m/yr (${esc(r.modern_ref)})</title></rect>`;
-    (walk[r.taxon] || []).forEach(sp => { const s = (D.silvics || []).find(x => x.species === sp); if (s){ const v = s.wind_norm_m / s.mat_norm_yr; h += `<line x1="${xs(v)}" x2="${xs(v)}" y1="${y - 8}" y2="${y + 8}" stroke="${css("--ink")}" stroke-width="2"><title>${esc(s.common)}: one typical seed throw (${s.wind_norm_m} m) per generation (${s.mat_norm_yr} yr) = ${v.toFixed(1)} m/yr, the walk in the thought experiment above</title></line>`; } });
-    SC.forEach(([k, f, c]) => h += `<circle cx="${xs(r[f])}" cy="${y}" r="5.5" fill="${css(c)}" stroke="${css("--panel")}" stroke-width="1.5"><title>Scenario ${k}: ${r[f]} m/yr</title></circle>`); });
-  h += `<g transform="translate(150,${H - 40})" style="font-size:10px"><rect width="18" height="9" rx="2" fill="${css("--tree")}" opacity=".55"/><text x="24" y="8">modern dispersal capacity (from the paper)</text><line x1="250" x2="250" y1="-1" y2="10" stroke="${css("--ink")}" stroke-width="2"/><text x="256" y="8">one seed throw per generation</text></g>`;
-  document.getElementById("vcRates").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Migration rates under the three scenarios against modern dispersal capacity">${h}</svg>`;
-  /* time strip: when the taxon arrived at each kind of site, against the drainage */
-  const T0 = 11800, T1 = 5600, TW = 560, TH = 110, xt = v => 20 + (T0 - v) / (T0 - T1) * (TW - 40), rowY = { "southern": 30, "lowland (south)": 52, "paleo-island": 52, "lowland": 74 };
-  let t = `<rect x="${xt(10570)}" y="14" width="${xt(8200) - xt(10570)}" height="70" fill="${css("--lake")}" opacity=".18"/><text x="${xt(10570) + 4}" y="12" style="font-size:10px;fill:${css("--lake")}">Lake Ojibway, 10,570–8,200 yr BP</text><line x1="${xt(8200)}" x2="${xt(8200)}" y1="14" y2="86" stroke="${css("--lake")}" stroke-width="1.5"/>`;
-  [["southern", "south of the lake"], ["paleo-island", "islands (and Chasseur)"], ["lowland", "drained lowlands"]].forEach(([k, l]) => t += `<text x="${TW - 18}" y="${rowY[k] + 4}" text-anchor="end" style="font-size:10px;fill:${css("--muted")}">${l}</text>`);
-  S.forEach(s => { const v = at(s); if (v == null) return; const y = rowY[s.type], x = xt(v);
-    t += s.type === "paleo-island" ? `<path d="M${x},${y - 6}L${x + 5},${y + 4}L${x - 5},${y + 4}Z" fill="${css("--tree")}"><title>${esc(s.name)}: ${v} yr BP</title></path>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="${css("--tree")}" opacity="${s.type === "lowland (south)" ? .55 : 1}"><title>${esc(s.name)}: ${v} yr BP</title></circle>`; });
-  for (let v = 11000; v >= 6000; v -= 1000) t += `<text x="${xt(v)}" y="${TH - 6}" text-anchor="middle" style="font-size:10px;fill:${css("--muted")}">${(v / 1000)} ka</text>`;
-  document.getElementById("vcTime").innerHTML = `<svg viewBox="0 0 ${TW} ${TH}" role="img" aria-label="Arrival times by kind of site against the lake's drainage">${t}</svg>`;
-  const ck = (V.check || []).find(c => c.taxon === VT);
-  document.getElementById("vcNote").innerHTML = `Only route C gives rates inside today's dispersal capacity for every taxon, which is the paper's case that islands were stepping stones. The thin ticks show how slow the bare one-step-per-generation walk above is: the modern capacities the paper quotes (Boisvert-Marsh et al. 2022) already fold in long-distance dispersal. Data: sites from Table 1, arrival dates read off Fig. 3, rates from Table 2 of <a href="${sch("Vogel 2024 Postglacial vegetation migration facilitated by outposts on proglacial lake islands")}" target="_blank" rel="noopener">Vogel et al. 2024</a> (CC BY-NC-ND), transcribed in R and <b>to be hand-checked</b>. ${ck ? `Check: route B rebuilt from the transcribed dates gives ${ck.rebuilt_B} m/yr for <i>${esc(VT)}</i> against the paper's ${ck.scenario_B}${Math.abs(ck.rebuilt_B - ck.scenario_B) > 25 ? " (a real mismatch: the paper may have used other source islands for this taxon)" : ""}.` : ""} The lake outline is not drawn; the dashed line only marks roughly where its southern shore lay.`;
-}
 /* ---------- thought experiment: walking trees ---------- */
 const TX = { sp: 0, core: null, G: 30, W: 0, Dm: 100, P: 0, Lm: 0, pre: "norm" };
 const kmD = (a, b, c, d) => 6371 * 2 * Math.asin(Math.sqrt(Math.sin((c - a) * Math.PI / 360) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin((d - b) * Math.PI / 360) ** 2));
@@ -472,7 +416,7 @@ fetch("viewer.json").then(r => r.json()).then(j => { D = j; D.scomp = D.scomp ||
     coast_km: s.coast_km, zone: s.zone, coord_checked: s.checked })));
   document.getElementById("rng").onsubmit = e => { e.preventDefault(); const a = parseT(document.getElementById("rFrom").value || "0"), b = parseT(document.getElementById("rTo").value);
     if (a == null || b == null || b === a) return; X0 = Math.max(NOW, Math.min(a, b)); X1 = Math.min(1500, Math.max(a, b)); spans(); draw(); };
-  sets(); spans(); depthUI(); order(); draw(); discussion(); if (D.vogel) vcase(); if (D.silvics && D.silvics.length) txSetup(); else document.getElementById("tx").hidden = true; addEventListener("resize", draw);
+  sets(); spans(); depthUI(); order(); draw(); discussion(); if (D.silvics && D.silvics.length) txSetup(); else document.getElementById("tx").hidden = true; addEventListener("resize", draw);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { draw(); if (D.silvics) txDraw(); if (D.vogel) vcase(); }); });
 </script>
 <script src="explain.js"></script>
