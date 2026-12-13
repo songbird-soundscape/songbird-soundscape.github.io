@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAP5, LAP6 and chalcone synthase</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--mute:light-dark(#5a6a70,#9fb2b6);--chs:#8a9aa3;--same:#1f78b4;--diff:#e8590c;--acc:#d6127e;--line:light-dark(#dfe3d6,#22343d);--panel:light-dark(#ffffff,#132630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2{font-weight:800;line-height:1.05;margin:0 0 .4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:26px 0 10px}header h1{font-size:clamp(30px,4.6vw,50px)}header p{max-width:70ch;margin:.2em 0;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;width:100%;height:min(62vh,560px);min-height:340px;background:#0d1c24;border-radius:10px;overflow:hidden}
+#status{position:absolute;inset:auto 12px 10px 12px;color:#cfe0e4;font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.ctl button{font:600 14px Overpass,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.big b{display:block;font-size:34px;font-weight:800;line-height:1}.big span{font-size:13px;color:var(--mute)}
+.bar{margin:8px 0}.bar .t{display:flex;justify-content:space-between;font-size:14px}
+.bar .r{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar .r i{display:block;height:100%;background:var(--same)}
+.stk{display:flex;height:22px;border-radius:5px;overflow:hidden;margin:4px 0 12px}.stk i{display:block;height:100%}
+aside h2{font-size:20px;margin-top:6px}
+</style>
+<div class="wrap">
+<header>
+  <h1>40% identical, the same machine</h1>
+  <p>LAP5 and LAP6 are the Arabidopsis anther enzymes that build pollen-wall (exine) precursors. Superimposed on chalcone synthase (CHS), the flavonoid enzyme they are "related to", they keep the same fold and the same catalytic residues. Most of the 60% that differs is on the surface.</p>
+</header>
+<div class="hero">
+  <div>
+    <div id="view" role="img" aria-label="3D view of chalcone synthase with LAP5 or LAP6 superimposed"><div id="status">Loading structures…</div></div>
+    <div class="ctl" role="group" aria-label="Model">
+      <button id="bL5" aria-pressed="true">CHS + LAP5</button>
+      <button id="bL6" aria-pressed="false">CHS + LAP6</button>
+      <button id="bMode" aria-pressed="false">Colour: by protein</button>
+      <button id="bPair" aria-pressed="false">Pairing: sequence</button>
+      <button id="bSite" aria-pressed="true">Active site</button>
+      <button id="bSpin" aria-pressed="false">Spin</button>
+      <button id="bReset">Reset view</button>
+    </div>
+    <div class="key" id="key"></div>
+  </div>
+  <aside>
+    <div class="big" id="big"></div>
+    <h2>Where the identity is</h2>
+    <div id="bars"></div>
+    <p style="font-size:14px;color:var(--mute)">Share of LAP residues identical to CHS, by where the CHS residue sits: within 10 Å of the catalytic Cys, buried in the core, or on the surface (relative solvent exposure above 25%).</p>
+  </aside>
+</div>
+</div>
+
+<style>
+section{padding:28px 0;border-top:1px solid var(--line);margin-top:28px}
+section h2{font-size:clamp(24px,3vw,34px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.cols p{margin:.3em 0 .8em;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:600}
+td.d{color:var(--diff);font-weight:700}td.s{color:var(--same);font-weight:700}
+</style>
+<div class="wrap">
+<section>
+  <h2>What "40% similar" does and doesn't mean</h2>
+  <div class="cols">
+    <div>
+      <p><b>It counts letters, not function.</b> Line up two protein sequences and count the positions with the same amino acid. LAP5 and CHS match at about 153 of 390 aligned positions. Proteins above roughly 30% identity almost always share the same fold, and these do: the predicted LAP5 backbone sits within <span id="rmsdTxt"></span> of CHS across most of its length.</p>
+      <p><b>It isn't "40% of the way there".</b> LAP5 and LAP6 belong to their own male-organ-specific clade. Dobritsa et al. (2010) report relatives in gymnosperms and an ortholog in the moss <i>Physcomitrella</i>, so CHS and this clade split from a shared ancestor over 400 million years ago. The differences built up along both branches while each enzyme kept working.</p>
+    </div>
+    <div>
+      <p><b>The differences are not spread evenly.</b> The catalytic Cys–His–Asn and both gatekeeper Phe residues are identical in all three proteins. Identity is highest around the active site and lowest on the surface, which is the pattern expected when selection guards the working parts and lets the rest drift.</p>
+      <p><b>The few changes in the pocket fit the new job.</b> CHS Thr-197, one of three residues known to set pocket size (Jez et al. 2000), is a Gly in both LAP enzymes, a smaller side chain consistent with the long fatty acyl-CoA substrates they accept. Met-137, at the dimer contact, is Leu in both, as Dobritsa et al. note.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How different are the differences?</h2>
+  <p style="max-width:70ch">Not every substitution changes much. Swapping valine for isoleucine adds one CH<sub>2</sub> to a greasy side chain; swapping aspartate for glutamate lengthens an acidic one by the same amount. Each LAP-versus-CHS difference is scored here with Grantham's (1974) distance, which combines side-chain composition, polarity and volume: up to 60 is counted <b style="color:#41ab5d">conservative</b>, 61–100 <b style="color:#f4a62a">moderate</b>, above 100 <b style="color:#d7191c">radical</b>. Use "Colour: how big a change" in the viewer to see where each kind falls.</p>
+  <div id="subbars"></div>
+  <h3 style="margin:22px 0 6px">The commonest swaps between CHS and LAP5</h3>
+  <div class="scroll"><table id="swaps"><thead><tr><th>CHS → LAP5</th><th>Side chain, before → after</th><th>Times</th><th>Grantham</th></tr></thead><tbody></tbody></table></div>
+  <p style="max-width:70ch;margin-top:14px"><b>Small is not the same as harmless.</b> Thr-197 → Gly scores only 59, "conservative" on this scale, yet it is one of the three residues that set the size of the CHS active-site pocket. Losing its side chain (–CH(OH)CH<sub>3</sub> → –H) opens room in the pocket, which fits LAP5 and LAP6 accepting long fatty acyl-CoA substrates. Where a change sits matters as much as how big it is.</p>
+</section>
+
+<section>
+  <h2>Matching by sequence or by shape</h2>
+  <div class="cols">
+    <div>
+      <p><b>Sequence alignment lines up the letters.</b> Where two sequences have drifted far apart, the aligner has to guess which residue matches which, and it may insert gaps. Around LAP6 residues 288–295 it put an 8-residue gap opposite CHS and a 6-residue gap a few positions later, so a helix that both proteins share shows as "no CHS partner".</p>
+      <p><b>Structural matching lines up the atoms.</b> After superposition, each LAP residue is paired with the CHS residue whose Cα sits within 3 Å and is its mutual nearest neighbour. On that basis LAP6 288–295 pair one-to-one with CHS 287–294: the same helix, carrying different side chains.</p>
+    </div>
+    <div>
+      <p id="pairStats"></p>
+      <p><b>Why it matters.</b> A percentage identity depends on how the residues were paired. In fast-changing surface regions the sequence signal is weak, so sequence alignment alone can make two proteins look less alike in layout than they are. The backbone is conserved more strongly than the letters on it. Use "Pairing" in the viewer to switch between the two and watch the grey stretches fill in.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Key residues, side by side</h2>
+  <p style="color:var(--mute);margin-top:0">Alfalfa CHS numbering, the convention in the literature, with each protein's own number. Blue matches CHS; orange differs.</p>
+  <div class="scroll"><table id="ktab"><thead><tr><th>Site</th><th>Alfalfa CHS</th><th>Arabidopsis CHS</th><th>LAP5</th><th>LAP6</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>How this was made, and where to read</h2>
+  <div class="cols">
+    <div>
+      <p>Sequences from UniProt (CHS P13114, LAP5/PKSB Q8LDM2, LAP6/PKSA O23674, alfalfa CHS2 P30074), aligned with BLOSUM62. Structures are AlphaFold DB predictions (AF-P13114-F1, AF-Q8LDM2-F1, AF-O23674-F1, v6, mean pLDDT 94–98), not crystal structures: neither LAP enzyme has a solved structure in the PDB. The <b>AlphaFold confidence</b> colouring shows AlphaFold's own score (pLDDT) for each residue. Orange means AlphaFold doesn't know where that stretch goes, as for the first ~15 residues of LAP5 and LAP6. In the CHS crystal structure (PDB 1BI5) that N-terminal arm lies across the partner subunit of the dimer, which these single-chain predictions leave out. The LAP models were superimposed on CHS using confidently predicted Cα atoms, iteratively dropping pairs more than 2 Å apart.</p>
+      <p>Explore the originals: <a href="https://alphafold.ebi.ac.uk/entry/Q8LDM2">LAP5 in AlphaFold DB</a> · <a href="https://alphafold.ebi.ac.uk/entry/O23674">LAP6 in AlphaFold DB</a> · <a href="https://www.rcsb.org/structure/1CGK">alfalfa CHS with naringenin, PDB 1CGK</a> · <a href="https://www.rcsb.org/structure/6DXB">Arabidopsis CHS, PDB 6DXB</a></p>
+    </div>
+    <div>
+      <p><a href="https://doi.org/10.1104/pp.110.157446">Dobritsa et al. 2010, LAP5 and LAP6 encode anther-specific proteins with similarity to chalcone synthase</a> · <a href="https://doi.org/10.1016/s1074-5521(00)00041-7">Jez et al. 2000, structural control of polyketide formation</a> · <a href="https://doi.org/10.1111/j.1469-8137.2011.03858.x">Colpitts et al. 2011, PpASCL, the moss ortholog</a> · <a href="https://doi.org/10.1039/b100917f">Austin &amp; Noel, the chalcone synthase superfamily</a> · <a href="https://doi.org/10.1007/bf00175881">Tropf et al. 1994, stilbene synthases from CHS several times</a> · <a href="https://scholar.google.com/scholar?q=Ferrer+1999+structure+of+chalcone+synthase+and+the+molecular+basis+of+plant+polyketide+biosynthesis">Ferrer et al. 1999, CHS structure</a></p>
+      <p style="font-size:13px;color:var(--mute)">AI-assisted web reference, still mopping away the slop. Predicted models, not experimental structures.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
+<script>
+{
+const st=document.getElementById('status');
+const C={chs:'#9aa8b0',lap:'#e0a84f',same:'#1f78b4',diff:'#e8590c',un:'#555f66',site:'#ff4fb0'};
+const PL=[[90,'#0053d6','very high (>90)'],[70,'#65cbf3','confident (70–90)'],[50,'#ffdb13','low (50–70)'],[-1,'#ff7d45','very low (<50): position unknown']];
+const plc=a=>PL.find(p=>a.b>p[0])[1];
+const MODES=['overlay','identity','subst','confidence'],ML={overlay:'Colour: by protein',identity:'Colour: match / differ',subst:'Colour: how big a change',confidence:'Colour: AlphaFold confidence'};
+const SC={same:'#1f78b4',conservative:'#41ab5d',moderate:'#f4a62a',radical:'#d7191c'};
+let D,pdb={},v,cur='LAP5',mode='overlay',site=true,spin=false,pair='seq';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.text();}
+function side(){
+  const f=D.fit, z=D.zones, id=D.ident;
+  const LC=id['CHS-'+cur],LL=id['LAP5-LAP6'],F=f[cur];
+  document.getElementById('rmsdTxt').textContent=`${f.LAP5.core_rmsd} Å (r.m.s. over ${f.LAP5.core_n} of ${f.LAP5.aligned} aligned residues; LAP6 ${f.LAP6.core_rmsd} Å over ${f.LAP6.core_n})`;
+  const big=[[Math.round(100*LC[0]/LC[1])+'%',cur+' identical to CHS'],[Math.round(100*LL[0]/LL[1])+'%','LAP5 identical to LAP6'],[F.core_rmsd+' Å',cur+' vs CHS backbone fit, '+F.core_n+' residues'],['5 / 5','catalytic and gatekeeper residues kept']];
+  document.getElementById('big').innerHTML=big.map(b=>`<div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join('');
+  const zs=z[cur];
+  document.getElementById('bars').innerHTML=Object.entries(zs).map(([k,[s,n]])=>`<div class="bar"><div class="t"><span>${esc(k.replace('(<=10 A of Cys164)','(≤10 Å of Cys)'))}</span><span>${Math.round(100*s/n)}% · ${s}/${n}</span></div><div class="r"><i style="width:${100*s/n}%"></i></div></div>`).join('');
+  document.getElementById('ktab').tBodies[0].innerHTML=D.key.map(r=>{const c=(x)=>x[0]===r.Arabidopsis_CHS[0]?'s':'d';return `<tr><td>${esc(r.site)}</td><td>${esc(r.alfalfa_CHS)}</td><td>${esc(r.Arabidopsis_CHS)}</td><td class="${c(r.LAP5)}">${esc(r.LAP5)}</td><td class="${c(r.LAP6)}">${esc(r.LAP6)}</td></tr>`}).join('')+(()=>{const k=D.keypos['Met137 dimer contact'];return `<tr><td>Met137 dimer contact</td><td>M137</td><td>M${k.CHS}</td><td class="d">L${k.LAP5}</td><td class="d">L${k.LAP6}</td></tr>`})();
+  {const S5=D.struct.LAP5,S6=D.struct.LAP6,i5=D.ident['CHS-LAP5'],i6=D.ident['CHS-LAP6'];document.getElementById('pairStats').innerHTML=`<b>The numbers.</b> By sequence alignment, LAP5 pairs ${i5[1]} residues with CHS (${Math.round(100*i5[0]/i5[1])}% identical) and LAP6 ${i6[1]} (${Math.round(100*i6[0]/i6[1])}%). By 3D position, LAP5 pairs ${S5.n} (${Math.round(100*S5.ident/S5.n)}% identical) and LAP6 ${S6.n} (${Math.round(100*S6.ident/S6.n)}%). The identity barely moves; what changes is <i>which</i> residues are compared. The 3D count is lower because floppy ends and genuinely shifted loops fail the 3 Å test.`;}
+  const L=D[cur],ord=['active-site region (<=10 A of Cys164)','buried core','surface'];
+  document.getElementById('subbars').innerHTML=`<p style="font-size:14px;color:var(--mute);margin:0 0 6px">${esc(cur)}: ${L.nsub} positions differ from CHS. Of these:</p>`+ord.map(z=>{const t=L.subtab[z]||{},n=(t.conservative||0)+(t.moderate||0)+(t.radical||0);return `<div class="t" style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(z.replace('(<=10 A of Cys164)','(≤10 Å of Cys)'))}</span><span>${t.conservative} conservative · ${t.moderate} moderate · ${t.radical} radical</span></div><div class="stk">${['conservative','moderate','radical'].map(c=>`<i style="width:${100*(t[c]||0)/n}%;background:${SC[c]}"></i>`).join('')}</div>`}).join('');
+  const SCH={G:'–H',A:'–CH₃',V:'–CH(CH₃)₂',L:'–CH₂CH(CH₃)₂',I:'–CH(CH₃)CH₂CH₃',M:'–CH₂CH₂SCH₃',S:'–CH₂OH',T:'–CH(OH)CH₃',C:'–CH₂SH',D:'–CH₂COO⁻',E:'–CH₂CH₂COO⁻',N:'–CH₂CONH₂',Q:'–CH₂CH₂CONH₂',K:'–(CH₂)₄NH₃⁺',R:'–(CH₂)₃NHC(NH₂)₂⁺',H:'–CH₂–imidazole',F:'–CH₂–phenyl',Y:'–CH₂–phenol',W:'–CH₂–indole',P:'ring to backbone'};
+  const NM={G:'Gly',A:'Ala',V:'Val',L:'Leu',I:'Ile',M:'Met',S:'Ser',T:'Thr',C:'Cys',D:'Asp',E:'Glu',N:'Asn',Q:'Gln',K:'Lys',R:'Arg',H:'His',F:'Phe',Y:'Tyr',W:'Trp',P:'Pro'};
+  document.getElementById('swaps').tBodies[0].innerHTML=D.topswaps.map(x=>`<tr><td>${NM[x.CHS]} → ${NM[x.LAP]}</td><td>${SCH[x.CHS]} → ${SCH[x.LAP]}</td><td>${x.n}</td><td>${x.g}</td></tr>`).join('');
+  const key=mode==='subst'?[[SC.same,'identical'],[SC.conservative,'conservative swap'],[SC.moderate,'moderate'],[SC.radical,'radical'],[C.un,'no CHS partner']]:mode==='confidence'?PL.map(p=>[p[1],p[2]]).concat([[C.site,'key residues']]):mode==='overlay'?[[C.chs,'CHS (grey)'],[C.lap,cur+' (gold)'],[C.site,'catalytic Cys-His-Asn, gatekeeper Phe, Thr197/Gly, Met137/Leu']]:[[C.same,cur+' residue identical to CHS'],[C.diff,cur+' residue differs'],[C.un,pair==='3d'?'no CHS residue within 3 Å':'no aligned CHS residue'],[C.site,'key residues']];
+  document.getElementById('key').innerHTML=key.map(([c,t])=>`<span><span class="sw" style="background:${c}"></span>${esc(t)}</span>`).join('');
+}
+function draw(keepView){
+  const view=keepView?v.getView():null;
+  v.removeAllModels();v.removeAllLabels();
+  const m0=v.addModel(pdb.CHS,'pdb'), m1=v.addModel(pdb[cur],'pdb');
+  const kp=D.keypos, kc=Object.values(kp).map(o=>o.CHS), kl=Object.values(kp).map(o=>o[cur]);
+  if(mode==='overlay'){
+    m0.setStyle({},{cartoon:{color:C.chs,opacity:.85}});
+    m1.setStyle({},{cartoon:{color:C.lap,opacity:.9}});
+  }else if(mode==='subst'){
+    m0.setStyle({},{cartoon:{color:C.chs,opacity:.15}});
+    const L=D[cur];
+    m1.setStyle({},{cartoon:{color:C.un}});
+    m1.setStyle({resi:L.same},{cartoon:{color:SC.same}});
+    for(const c of ['conservative','moderate','radical'])m1.setStyle({resi:L.subcat[c]},{cartoon:{color:SC[c]}});
+  }else if(mode==='confidence'){
+    m0.setStyle({},{cartoon:{colorfunc:plc,opacity:.35}});
+    m1.setStyle({},{cartoon:{colorfunc:plc}});
+  }else{
+    m0.setStyle({},{cartoon:{color:C.chs,opacity:.18}});
+    const L=pair==='3d'?D.struct[cur]:D[cur];
+    m1.setStyle({},{cartoon:{color:C.un}});
+    m1.setStyle({resi:L.same},{cartoon:{color:C.same}});
+    m1.setStyle({resi:L.diff},{cartoon:{color:C.diff}});
+  }
+  if(site){
+    m0.setStyle({resi:kc},{stick:{colorscheme:'grayCarbon',radius:.18}},true);
+    m1.setStyle({resi:kl},{stick:{colorscheme:'magentaCarbon',radius:.2}},true);
+    const names={};Object.entries(kp).forEach(([n,o])=>names[o[cur]]=n.split(' ')[0]);
+    kl.forEach(r=>v.addLabel(names[r]+' → '+D.aa[cur][r-1]+r,{fontSize:11,fontColor:'#fff',backgroundColor:'#000',backgroundOpacity:.55,inFront:true},{model:m1,resi:r,atom:'CA'}));
+  }
+  v.setHoverable({model:m1},true,(a)=>{if(!a.label){a.label=v.addLabel(((pair==='3d'?D.struct[cur]:D[cur]).labels[a.resi]||cur+' '+a.resn+a.resi+' (no CHS partner)')+' · confidence '+Math.round(a.b),{position:a,fontSize:12,backgroundColor:'#13242e',fontColor:'#fff'});}},(a)=>{if(a.label){v.removeLabel(a.label);delete a.label;}});
+  if(view)v.setView(view);else v.zoomTo({model:m0,resi:kc});
+  v.render();side();
+}
+function press(id,on){document.getElementById(id).setAttribute('aria-pressed',on);}
+async function main(){
+  try{
+    const parts=[get('data.json'),get('chs.pdb'),get('lap5.pdb'),get('lap6.pdb')];let done=0;
+    parts.forEach(p=>p.then(()=>{st.textContent=`Loading structures… ${++done}/4`;}));
+    const [j,a,b,c]=await Promise.all(parts);D=JSON.parse(j);pdb={CHS:a,LAP5:b,LAP6:c};
+    if(!window.$3Dmol)throw new Error('viewer library did not load');
+    v=$3Dmol.createViewer(document.getElementById('view'),{backgroundColor:'#0d1c24'});
+    st.textContent='Drag to rotate, scroll or pinch to zoom, hover a residue for its CHS partner.';
+    draw(false);
+  }catch(e){st.textContent='Could not load the structures: '+e.message;}
+}
+document.getElementById('bL5').onclick=()=>{cur='LAP5';press('bL5',true);press('bL6',false);draw(true);};
+document.getElementById('bL6').onclick=()=>{cur='LAP6';press('bL6',true);press('bL5',false);draw(true);};
+document.getElementById('bMode').onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];const b=document.getElementById('bMode');b.textContent=ML[mode];press('bMode',mode!=='overlay');draw(true);};
+document.getElementById('bPair').onclick=()=>{pair=pair==='seq'?'3d':'seq';const b=document.getElementById('bPair');b.textContent=pair==='3d'?'Pairing: 3D position':'Pairing: sequence';press('bPair',pair==='3d');if(mode!=='identity'){mode='identity';const m=document.getElementById('bMode');m.textContent=ML[mode];press('bMode',true);}draw(true);};
+document.getElementById('bSite').onclick=()=>{site=!site;press('bSite',site);draw(true);};
+document.getElementById('bSpin').onclick=()=>{spin=!spin;press('bSpin',spin);v&&v.spin(spin?'y':false);};
+document.getElementById('bReset').onclick=()=>draw(false);
+window.addEventListener('resize',()=>v&&v.resize());
+main();
+}
+</script>
+</body>
+</html>
